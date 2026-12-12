@@ -144,3 +144,4 @@ async function launch(file) {
   });
 }
 module.exports = { ensureClientClosed, defaultInstallPath, installationScope, registryInstallations, ps, detectInstallations, inspectInstallation, validatePath, prepareDestination, runInstaller, launch };
+
