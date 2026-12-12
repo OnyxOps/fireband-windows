@@ -1,0 +1,11 @@
+# Fireband migration validation
+
+Local checks on 2026-12-11:
+
+- 324 JavaScript tests passed using Node.js 24, plus the frozen Assist extension sync check and entry-point syntax checks.
+- Manager runtime syntax checked recursively; the packaged Manager ASAR matched all runtime source files.
+- Native updater: 26 tests passed.
+- Native Assist: 352 tests passed across unit, custody, stop-race and arbitration suites. Production Assist remains disabled.
+- Both native projects formatted with the pinned Rust toolchain.
+
+The local manager is unsigned at the Windows publisher level. Release metadata signatures remain mandatory and are verified using the established public key and authenticated transition history. No private signing key was used and no release was published. Installed-upgrade/session acceptance and a real service-login test are pending.
