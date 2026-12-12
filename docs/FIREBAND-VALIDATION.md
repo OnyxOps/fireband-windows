@@ -9,3 +9,5 @@ Local checks on 2026-12-11:
 - Both native projects formatted with the pinned Rust toolchain.
 
 The local manager is unsigned at the Windows publisher level. Release metadata signatures remain mandatory and are verified using the established public key and authenticated transition history. No private signing key was used and no release was published. Installed-upgrade/session acceptance and a real service-login test are pending.
+
+Local Windows packaging completed for both candidates. Packaged updater source/trust/helper integrity and Assist package checks passed. Output: manager/dist/Fireband-Manager-1.0.2-x64.exe and out/Palisade-Setup-0.3.7-x64.exe (internal compatible setup engine). Remote Windows CI was pending at handoff.
