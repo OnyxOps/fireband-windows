@@ -8,10 +8,10 @@ const RESERVED = new Set(['Alt+F4', 'Alt+Tab', 'Control+Alt+Delete', 'Control+Sh
   'Control+R', 'Control+Shift+R', 'Control+W', 'Control+Q', 'Control+Shift+I', 'Control+Shift+F12', 'Control+Alt+Shift+F10', 'F5', 'F11', 'F12']);
 function userError(error) {
   return new Set(['Choose a supported keyboard shortcut.', 'Use Control or Alt with a supported key.',
-    'That shortcut is reserved by Windows or Palisade.', 'Choose a shortcut that does not conflict with AltGr typing.',
+    'That shortcut is reserved by Windows or Fireband.', 'Choose a shortcut that does not conflict with AltGr typing.',
     'That shortcut is already assigned.', 'Media settings changed. Try again.',
-    'Media settings changed on disk. Reopen Palisade before saving.',
-    'Saved media settings were removed. Reopen Palisade before saving.',
+    'Media settings changed on disk. Reopen Fireband before saving.',
+    'Saved media settings were removed. Reopen Fireband before saving.',
     'Saved media settings could not be read. The original file has been preserved.']).has(error?.message)
     ? error.message : 'Media settings could not be saved. Your previous preferences are unchanged.';
 }
@@ -26,10 +26,10 @@ function accelerator(value) {
   if (['Space', 'Up', 'Down', 'Left', 'Right'].includes(key) ||
       (parts.includes('Control') && !parts.includes('Alt') &&
         ('ACVXYZ'.includes(key) || (!parts.includes('Shift') && 'BIUKFSOLNTP'.includes(key))))) {
-    throw Error('That shortcut is reserved by Windows or Palisade.');
+    throw Error('That shortcut is reserved by Windows or Fireband.');
   }
   if (parts.includes('Control') && parts.includes('Alt') && /^[A-Z0-9]$/.test(key)) throw Error('Choose a shortcut that does not conflict with AltGr typing.');
-  if (RESERVED.has(normalized)) throw Error('That shortcut is reserved by Windows or Palisade.');
+  if (RESERVED.has(normalized)) throw Error('That shortcut is reserved by Windows or Fireband.');
   return normalized;
 }
 function defaults() {
@@ -69,8 +69,8 @@ function openMediaSettings(directory) {
       const next = validate({ ...current, ...patch, revision: current.revision + 1 });
       try {
         const disk = validate(readState(file, 16384));
-        if (JSON.stringify(disk) !== JSON.stringify(current)) throw Error('Media settings changed on disk. Reopen Palisade before saving.');
-      } catch (reason) { if (reason.code !== 'ENOENT') throw reason; if (current.revision !== 0) throw Error('Saved media settings were removed. Reopen Palisade before saving.'); }
+        if (JSON.stringify(disk) !== JSON.stringify(current)) throw Error('Media settings changed on disk. Reopen Fireband before saving.');
+      } catch (reason) { if (reason.code !== 'ENOENT') throw reason; if (current.revision !== 0) throw Error('Saved media settings were removed. Reopen Fireband before saving.'); }
       writeState(file, next); current = next; return snapshot();
     },
   });

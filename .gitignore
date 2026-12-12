@@ -24,3 +24,4 @@ src/assist/qualification.json
 
 manager/dist/
 !manager/assets/update-public-key.pem
+.brand-icon-sizes/

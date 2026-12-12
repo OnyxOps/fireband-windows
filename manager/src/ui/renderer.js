@@ -40,7 +40,7 @@ function render(s) {
   text('footer-status', s.busy ? 'Operation in progress' : 'Ready');
   const primary = $('primary');
   primary.dataset.command = s.available ? 'install' : 'check';
-  primary.textContent = !s.available ? 'Check for updates' : !installed && !incomplete ? 'Install Fireband' : s.current?.version === s.available.version ? 'Repair Fireband' : 'Update Fireband';
+  primary.textContent = s.available && s.current?.legacy ? 'Replace Palisade with Fireband' : !s.available ? 'Check for updates' : !installed && !incomplete ? 'Install Fireband' : s.current?.version === s.available.version ? 'Repair Fireband' : 'Update Fireband';
   $('launch').hidden = !installed; $('check').hidden = !s.available;
   document.querySelectorAll('[data-command]').forEach(b => { b.disabled = Boolean(s.busy) && b.dataset.command !== 'cancel'; });
   $('cancel').hidden = !s.canCancel;

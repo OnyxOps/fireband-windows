@@ -5,6 +5,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const { Settings } = require('./config.cjs');
 const windows = require('./windows.cjs');
+const { removeLegacyData } = require('./legacy-data.cjs');
 const updates = require('./updates/service.cjs');
 const { createNotesHistory } = require('./updates/notes-history.cjs');
 const { compareVersions, verifyDownloadedFile } = require('./updates/release.cjs');
@@ -81,23 +82,35 @@ async function check(signal) {
     await log('release.verified');
   } catch (e) { state.service = 'Unavailable or verification failed'; throw e; }
 }
+async function finishLegacyCleanup(legacyPath) {
+  if (await windows.detectLegacyExecutable(legacyPath)) {
+    throw new Error('Installation verified, but the old application is still present. Old local data has been kept.');
+  }
+  await windows.ensureClientClosed(legacyPath);
+  await removeLegacyData();
+}
 async function install(signal) {
   if (!offer) throw new Error('The package must be verified before installation.');
   await refresh();
   const manifest = offer.manifest;
   updates.enforceVersion(manifest, state.current?.version, settings.value.highestVersion);
-  const directory = windows.validatePath(state.current.path);
+  const legacy = state.current.legacy === true;
+  if (legacy && compareVersions(manifest.version, '0.3.7') < 0) throw new Error('Installation requires Fireband 0.3.7 or later to replace Palisade.');
+  const previousPath = state.current.path;
+  const directory = windows.validatePath(legacy ? path.join(path.dirname(previousPath), 'Fireband') : previousPath);
   const machine = state.current.machine || windows.installationScope(directory);
-  await windows.ensureClientClosed(directory);
+  await windows.ensureClientClosed(previousPath);
+  if (directory !== previousPath) await windows.ensureClientClosed(directory);
   const answer = await dialog.showMessageBox(win, { type: 'question', title: 'Install Fireband',
-    message: state.current.status === 'missing' ? 'Install Fireband ' + manifest.version + '?' : 'Update or repair Fireband ' + manifest.version + '?',
-    detail: 'Destination: ' + directory + '\nSave your work and close Fireband. This manager will install the verified package. Windows may request administrator permission. Your Fireband profile and sessions will be retained. The selected folder and shortcut preference will be used.',
+    message: legacy ? 'Replace Palisade with Fireband ' + manifest.version + '?' : state.current.status === 'missing' ? 'Install Fireband ' + manifest.version + '?' : 'Update or repair Fireband ' + manifest.version + '?',
+    detail: (legacy ? 'Palisade application files will be replaced and its old local profile, settings and cache will be deleted after Fireband is verified. Existing Fireband data and server-side messages are kept.\n\n' : '') + 'Destination: ' + directory + '\nSave your work and close Fireband. This manager will install the verified package. Windows may request administrator permission. Your Fireband profile and sessions will be retained. The selected folder and shortcut preference will be used.',
     buttons: ['Continue', 'Cancel'], defaultId: 1, cancelId: 1, noLink: true });
   if (answer.response !== 0) { state.phase = 'ready'; state.message = 'Installation cancelled.'; return; }
   state.busy = true; state.canCancel = true; state.phase = 'preparing'; state.message = 'Checking the installation folder and disk space…'; push();
-  if (state.current.status === 'missing') {
+  if (state.current.status === 'missing' || legacy) {
     const entries = await fs.readdir(directory).catch(e => { if (e.code === 'ENOENT') return []; throw e; });
-    if (entries.length) throw new Error('Choose an empty folder for a new installation, or locate an existing Fireband installation.');
+    const target = entries.length && legacy ? await windows.inspectInstallation(directory) : null;
+    if (entries.length && !(target?.status === 'installed' && target.legacy === false)) throw new Error('Choose an empty folder for a new installation, or locate an existing Fireband installation.');
   }
   await windows.prepareDestination(directory, manifest.size * 4 + 512 * 1024 * 1024, undefined, machine);
   const temp = await fs.mkdtemp(path.join(app.getPath('temp'), 'palisade-setup-'));
@@ -119,21 +132,25 @@ async function install(signal) {
     signal.throwIfAborted();
     state.canCancel = false; installing = true; state.phase = 'installing'; state.progress = null;
     state.message = 'Installing Fireband... Approve the Windows administrator prompt if one appears.'; push();
-    settings.value.pending = { version: manifest.version, path: directory };
+    settings.value.pending = { version: manifest.version, path: directory, ...(legacy ? { legacyPath: previousPath } : {}) };
+    let installationVerified = false;
     settings.record(manifest.version, 'started'); await settings.save(); await log('installation.started');
     try {
-      await windows.ensureClientClosed(directory);
+      await windows.ensureClientClosed(previousPath);
+      if (directory !== previousPath) await windows.ensureClientClosed(directory);
       await windows.runInstaller(file, directory, settings.value.desktopShortcut, machine);
       state.phase = 'verifying'; state.message = 'Checking installed application files and version…'; push();
       selected = directory; await refresh();
-      if (state.current.status !== 'installed' || state.current.version !== manifest.version) throw new Error('The installer finished, but the expected application version was not found. Locate the installation or retry Repair.');
+      if (state.current.status !== 'installed' || state.current.version !== manifest.version || (legacy && state.current.legacy !== false)) throw new Error('The installer finished, but the expected application version was not found. Locate the installation or retry Repair.');
+      installationVerified = true;
+      if (legacy) { state.message = 'Fireband is verified. Removing old local Palisade data...'; push(); await finishLegacyCleanup(previousPath); }
       settings.record(manifest.version, 'completed'); settings.value.pending = null; await settings.save();
       state.phase = 'complete'; state.message = 'Fireband ' + manifest.version + ' is ready.';
       await log('installation.completed');
       if (Notification.isSupported()) new Notification({ title: 'Fireband is ready', body: 'Installation verified. You can launch Fireband.', icon }).show();
     } catch (e) {
-      settings.record(manifest.version, 'failed'); settings.value.pending = null; await settings.save();
-      state.recovery = 'Installation did not verify. Refresh detection, locate a custom installation, or retry the same verified package with Repair. Your profile was not removed.';
+      settings.record(manifest.version, 'failed'); if (!(legacy && installationVerified)) settings.value.pending = null; await settings.save();
+      state.recovery = installationVerified && legacy ? 'Fireband is installed. Old local cleanup is pending and will retry next time this manager starts. Fireband data is retained.' : 'Installation did not verify. Refresh detection, locate a custom installation, or retry the same verified package with Repair. Your profile was not removed.';
       throw e;
     }
   } finally { await fs.rm(temp, { recursive: true, force: true }).catch(() => {}); }
@@ -193,7 +210,7 @@ async function initialize() {
       return new Response(bytes, { headers: { 'Content-Type': asset.mime, 'X-Content-Type-Options': 'nosniff' } });
     } catch { return new Response('Resource unavailable', { status: 404 }); }
   });
-  win = new BrowserWindow({ width: 1100, height: 790, minWidth: 760, minHeight: 620, backgroundColor: '#0b111c', title: 'Fireband Installer & Update Manager', icon,
+  win = new BrowserWindow({ width: 1100, height: 790, minWidth: 760, minHeight: 620, backgroundColor: '#14110f', title: 'Fireband Installer & Update Manager', icon,
     autoHideMenuBar: true, webPreferences: { preload: path.join(__dirname, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false } });
   win.removeMenu();
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -211,8 +228,13 @@ async function initialize() {
   await operation(async signal => {
     await refresh();
     if (settings.value.pending) {
-      const completed = await settings.recoverPending(windows.inspectInstallation);
-      state.recovery = completed ? 'The previous installation completed and its version was verified.' : 'The previous installation was interrupted. Check the application folder and retry Repair.';
+      try {
+        const completed = await settings.recoverPending(windows.inspectInstallation, finishLegacyCleanup);
+        state.recovery = completed ? 'The previous installation completed and its version was verified.' : 'The previous installation was interrupted. Check the application folder and retry Repair.';
+      } catch (error) {
+        if (!settings.value.pending?.legacyPath) throw error;
+        state.recovery = 'Old local cleanup is pending. Close any remaining Palisade processes and relaunch this manager to retry.';
+      }
     }
     await settings.save(); state.phase = 'ready'; state.message = 'Ready when you are.'; state.error = settings.warning;
     const bundled = path.join(app.isPackaged ? process.resourcesPath : path.join(__dirname, '..'), 'offline');

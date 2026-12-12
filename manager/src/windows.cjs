@@ -30,7 +30,7 @@ async function registryInstallations() {
                 }
               }
             }
-            [PSCustomObject]@{ directory = $directory; version = $v.DisplayVersion; uninstall = $v.UninstallString; machine = $root.StartsWith('HKLM:') }
+            [PSCustomObject]@{ directory = $directory; product = $v.DisplayName; version = $v.DisplayVersion; uninstall = $v.UninstallString; machine = $root.StartsWith('HKLM:') }
           }
         }
       }
@@ -39,21 +39,37 @@ async function registryInstallations() {
   `);
   return JSON.parse(result || '[]');
 }
+const readExecutableProduct = executable => ps(
+  "(Get-Item -LiteralPath $env:PALISADE_EXE -ErrorAction Stop).VersionInfo.ProductName",
+  { PALISADE_EXE: executable }
+);
+async function detectLegacyExecutable(directory) {
+  const executable = path.join(validatePath(directory), 'Palisade.exe');
+  const exists = await fs.stat(executable).catch(error => {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return null;
+    throw error;
+  });
+  return Boolean(exists && await readExecutableProduct(executable) !== 'Fireband');
+}
 async function inspectInstallation(directory, record = null, dependencies = {}) {
   const stat = dependencies.stat || fs.stat;
   const readVersion = dependencies.readVersion || (executable => ps("(Get-Item -LiteralPath $env:PALISADE_EXE).VersionInfo.ProductVersion", { PALISADE_EXE: executable }));
+  const readProduct = dependencies.readProduct || readExecutableProduct;
   const executable = path.join(directory, 'Palisade.exe');
   try {
     const [exe, asar] = await Promise.all([stat(executable), stat(path.join(directory, 'resources', 'app.asar'))]);
     if (!exe.isFile() || !asar.isFile()) throw new Error('Missing application files.');
     const raw = await readVersion(executable);
+    const product = (await readProduct(executable)).trim();
+    if (!/^(Palisade|Fireband)$/.test(product)) throw new Error('Unexpected application product.');
+    const legacy = product === 'Palisade';
     // Windows PE metadata may append a fourth zero to a three-part release version.
     const version = raw.split('+')[0].replace(/^(\d+\.\d+\.\d+)\.0$/, '$1');
     compareVersions(version, '0.0.0');
-    return { path: directory, executable, version, status: 'installed', machine: Boolean(record?.machine), registered: Boolean(record) };
+    return { path: directory, executable, version, legacy, status: 'installed', machine: Boolean(record?.machine), registered: Boolean(record) };
   } catch (e) {
     if (e.code === 'EACCES' || e.code === 'EPERM' || (e.code !== 'ENOENT' && e.code !== 'ENOTDIR' && !record)) throw new Error('The selected installation could not be inspected. Check permissions and application files.');
-    return { path: directory, version: record?.version || null, status: record ? 'incomplete' : 'missing', machine: Boolean(record?.machine), registered: Boolean(record) };
+    return { path: directory, legacy: /^Palisade(?: |$)/i.test(record?.product || ''), version: record?.version || null, status: record ? 'incomplete' : 'missing', machine: Boolean(record?.machine), registered: Boolean(record) };
   }
 }
 function defaultInstallPath(env = process.env) {
@@ -143,5 +159,5 @@ async function launch(file) {
     child.once('error', reject); child.once('spawn', () => { child.unref(); resolve(); });
   });
 }
-module.exports = { ensureClientClosed, defaultInstallPath, installationScope, registryInstallations, ps, detectInstallations, inspectInstallation, validatePath, prepareDestination, runInstaller, launch };
+module.exports = { detectLegacyExecutable, ensureClientClosed, defaultInstallPath, installationScope, registryInstallations, ps, detectInstallations, inspectInstallation, validatePath, prepareDestination, runInstaller, launch };
 

@@ -28,7 +28,7 @@ async function createOwnedInputPeer({ enabled = false, session, helperTransport,
   resourceChannels = Object.freeze([...resourceChannels]);
   iceConfiguration = validateIce(iceConfiguration);
   const nonce = randomBytes(24).toString('hex'), abort = new AbortController();
-  const window = new BrowserWindow({ show: false, title: 'Palisade Assist input transport',
+  const window = new BrowserWindow({ show: false, title: 'Fireband Assist input transport',
     webPreferences: { partition: 'palisade-input-' + nonce,
       preload: path.join(__dirname, 'remote-input-preload.cjs'),
       additionalArguments: ['--palisade-input-owner=' + nonce], sandbox: true,

@@ -1,10 +1,12 @@
 'use strict';
 const assets = new Map([
+  ['/assets/fonts/Inter.ttf', 'font/ttf'],
+  ['/assets/fonts/SpaceGrotesk.ttf', 'font/ttf'],
   ['/src/ui/index.html', 'text/html; charset=utf-8'],
   ['/src/ui/style.css', 'text/css; charset=utf-8'],
   ['/src/ui/renderer.js', 'text/javascript; charset=utf-8'],
-  ['/assets/branding/palisade-shield.png', 'image/png'],
-  ['/assets/branding/palisade-wordmark.png', 'image/png'],
+  ['/assets/branding/fireband-mark.png', 'image/png'],
+  ['/assets/branding/fireband-wordmark.png', 'image/png'],
   ['/assets/branding/onyxops-logo.png', 'image/png']
 ]);
 function resolveAsset(rawUrl, method = 'GET') {

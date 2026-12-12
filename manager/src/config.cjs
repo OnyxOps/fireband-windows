@@ -15,10 +15,11 @@ function validate(value) {
   if (value.pending !== null) {
     if (!value.pending || typeof value.pending.path !== 'string' || !path.win32.isAbsolute(value.pending.path)) throw new Error('Invalid pending operation.');
     compareVersions(value.pending.version, '0.0.0');
+    if (value.pending.legacyPath !== undefined && (typeof value.pending.legacyPath !== 'string' || !path.win32.isAbsolute(value.pending.legacyPath))) throw new Error('Invalid pending cleanup.');
   }
   return { theme: value.theme, desktopShortcut: value.desktopShortcut, highestVersion: value.highestVersion,
     history: value.history.slice(-100).map(h => ({ version: h.version, result: h.result, at: h.at })),
-    pending: value.pending ? { path: value.pending.path, version: value.pending.version } : null };
+    pending: value.pending ? { path: value.pending.path, version: value.pending.version, ...(value.pending.legacyPath ? { legacyPath: value.pending.legacyPath } : {}) } : null };
 }
 class Settings {
   constructor(directory) { this.file = path.join(directory, 'settings.json'); this.value = defaults(); this.warning = ''; }
@@ -37,11 +38,12 @@ class Settings {
   record(version, result) {
     this.value.history = [...this.value.history, { version, result, at: new Date().toISOString() }].slice(-100);
   }
-  async recoverPending(inspect) {
+  async recoverPending(inspect, cleanup = async () => {}) {
     const pending = this.value.pending;
     if (!pending) return null;
     const installation = await inspect(pending.path);
-    const completed = installation.status === 'installed' && installation.version === pending.version;
+    const completed = installation.status === 'installed' && installation.version === pending.version && (!pending.legacyPath || installation.legacy === false);
+    if (completed && pending.legacyPath) await cleanup(pending.legacyPath);
     this.record(pending.version, completed ? 'completed' : 'interrupted');
     this.value.pending = null;
     await this.save();

@@ -18,7 +18,7 @@ function installChatNotifications(window, contents, { notify, openWindow, now = 
     if (!value.count) window.flashFrame(false);
     if (incoming && now() - lastNotice >= 5000) {
       lastNotice = now();
-      try { notify('You have new unread messages in Palisade.', openWindow); } catch { /* A failed toast must not interrupt unread tracking. */ }
+      try { notify('You have new unread messages in Fireband.', openWindow); } catch { /* A failed toast must not interrupt unread tracking. */ }
     }
     previous = value.count;
   }

@@ -322,7 +322,7 @@ function createLocalVideoHop({ consumer, parent, inspect, enabled = false, onSta
       abort = new AbortController();
     const provider = new BrowserWindow({
       show: false,
-      title: 'Palisade capture provider',
+      title: 'Fireband capture provider',
       webPreferences: {
         partition: 'palisade-capture-' + nonce,
         preload: path.join(__dirname, 'local-video-preload.cjs'),

@@ -76,7 +76,7 @@
   ; 603 alone means absent. A found process or enumeration error blocks changes.
   ${If} $R0 != 603
     IfSilent +2 0
-    MessageBox MB_OK|MB_ICONEXCLAMATION "Close Palisade normally in every Windows session before installing or removing it. No running client will be force-closed."
+    MessageBox MB_OK|MB_ICONEXCLAMATION "Close Fireband normally in every Windows session before installing or removing it. No running client will be force-closed."
     SetErrorLevel 170
     Quit
   ${EndIf}

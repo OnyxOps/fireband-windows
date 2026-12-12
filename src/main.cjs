@@ -2,6 +2,7 @@
 
 const { app, crashReporter, desktopCapturer, globalShortcut, powerMonitor, screen, clipboard, dialog, Menu, nativeImage, Notification, session, shell, Tray } = require('electron');
 const path = require('node:path');
+const { mkdirSync } = require('node:fs');
 const { APP_ID, ensureNotificationBranding } = require('./windows-notification-branding.cjs');
 const { appDetails, ensureAppRegistration } = require('./windows-app-registration.cjs');
 const { createUpdateController } = require('./updates/updater.cjs');
@@ -76,7 +77,12 @@ async function prepareForExit(reason) {
 }
 
 if (qualification) app.setPath('userData', path.join(app.getPath('appData'), 'Palisade-Assist-Qualification-' + qualification.namespace));
-app.setName(qualification ? 'Palisade Assist Qualification' : 'Palisade');
+app.setName(qualification ? 'Palisade Assist Qualification' : 'Fireband');
+if (!qualification && app.isPackaged) {
+  const profilePath = path.join(app.getPath('appData'), 'Fireband');
+  mkdirSync(profilePath, { recursive: true });
+  app.setPath('userData', profilePath);
+}
 // Development Electron must never take the installed client's shell identity.
 if (process.platform === 'win32') app.setAppUserModelId(qualification ? APP_ID + '.qualification.' + qualification.namespace : app.isPackaged ? APP_ID : APP_ID + '.development');
 

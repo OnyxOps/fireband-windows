@@ -15,7 +15,7 @@
     {
       "path": "src/updates/notes.cjs",
       "baseSha256": null,
-      "sha256": "39476863a1b1393257a00ab6352f5a5ace45e41c60b4ce2fcd9674ba66fcb653"
+      "sha256": "d5f4c89c984f5a058e97390cf3df2db9608a3c403b62ca10c9e01f9dd1b4b93e"
     },
     {
       "path": "src/updates/notes-history.cjs",

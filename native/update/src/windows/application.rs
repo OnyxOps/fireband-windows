@@ -317,12 +317,12 @@ fn shell_start(
 
 fn recovery_notice(unknown_owner: bool) {
     let message = if unknown_owner {
-        "Palisade cannot prove that its installer has finished. The updater is retaining its protection. Restart Windows before trying another update."
+        "Fireband cannot prove that its installer has finished. The updater is retaining its protection. Restart Windows before trying another update."
     } else {
-        "Palisade could not finish updating or restarting. Your profile was not removed. Open the official Update Manager to inspect and repair the installation before trying again."
+        "Fireband could not finish updating or restarting. Your profile was not removed. Open the official Update Manager to inspect and repair the installation before trying again."
     };
     let text: Vec<u16> = message.encode_utf16().chain(Some(0)).collect();
-    let title: Vec<u16> = "Palisade update needs attention"
+    let title: Vec<u16> = "Fireband update needs attention"
         .encode_utf16()
         .chain(Some(0))
         .collect();
@@ -464,11 +464,11 @@ mod tests {
         assert_eq!(
             installer_parameters(
                 Scope::Machine,
-                Path::new("C:\\Program Files\\Palisade"),
+                Path::new("C:\\Program Files\\Fireband"),
                 &attempt
             )
             .unwrap(),
-            format!("/S /allusers --palisade-update={attempt} /D=C:\\Program Files\\Palisade")
+            format!("/S /allusers --palisade-update={attempt} /D=C:\\Program Files\\Fireband")
         );
         assert!(installer_parameters(Scope::User, Path::new("C:\\bad\"path"), &attempt).is_err());
     }

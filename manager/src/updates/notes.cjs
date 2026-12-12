@@ -98,7 +98,7 @@ function verifyNotes(envelope, releaseEnvelope, root, installedTransitions = [])
 /** Text-only presentation shared by the desktop and Manager. Never interprets Markdown/HTML. */
 function noteView(payload) {
   return { version: payload.version, publishedAt: payload.publishedAt, locale: payload.locale,
-    title: payload.title || `What's New in Palisade ${payload.version}`, summary: payload.summary,
+    title: payload.title || `What's New in Fireband ${payload.version}`, summary: payload.summary,
     sections: payload.sections.map(({ category, items }) => ({ title: CATEGORIES[category], items: [...items] })),
     compatibility: [...payload.compatibility] };
 }

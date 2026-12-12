@@ -111,7 +111,7 @@ function createUpdateController(getWindow, onStatus = () => {}, {
       await discard(stage, signal);
       if (installed === stage.version && stage.phase === 'handoff') {
         journal.set({ history: [{ version: installed, at: now(), result: 'installed' }, ...journal.get().history] });
-        publish('completed', 'Palisade ' + installed + ' is running.', 100);
+        publish('completed', 'Fireband ' + installed + ' is running.', 100);
       }
       return;
     }
@@ -131,7 +131,7 @@ function createUpdateController(getWindow, onStatus = () => {}, {
           { version: stage.version, at: now(), result: 'interrupted' }, ...journal.get().history,
         ] });
         publish('recovered', 'restart interrupted. Retry restart or open Update Manager for repair.');
-      } else publish('staged', 'Palisade ' + stage.version + ' is ready to restart.');
+      } else publish('staged', 'Fireband ' + stage.version + ' is ready to restart.');
     } catch {
       if (signal.aborted) return;
       await discard(stage, signal);
@@ -167,7 +167,7 @@ function createUpdateController(getWindow, onStatus = () => {}, {
         } catch { notesStatus = 'Current release notes could not be verified. Cached signed notes remain available.'; }
         if (stopped || signal.aborted) return;
         if (verified) {
-          publish('staged', 'Palisade ' + verified.version + ' is ready to restart.', 100);
+          publish('staged', 'Fireband ' + verified.version + ' is ready to restart.', 100);
         } else if (manifest) {
           publish(paused() ? 'paused' : 'available', manifest.version + ' available' +
             (paused() ? '. Automatic updates are paused.' : '.'), 0);
@@ -204,13 +204,13 @@ function createUpdateController(getWindow, onStatus = () => {}, {
       try {
         await discard(journal.get().stage, signal);
         journal.set({ stage });
-        publish('downloading', 'downloading Palisade ' + stage.version + '…', 0);
+        publish('downloading', 'downloading Fireband ' + stage.version + '…', 0);
         const created = await native.stage(stage.id, { signal });
         signal.throwIfAborted();
         await persistManifest(created.directory, manifest.signedEnvelope);
         await download(manifest, created.directory, fetchFn, (bytes, total) => {
           const percent = Math.min(100, Math.floor(bytes * 100 / total));
-          if (!signal.aborted && percent !== progress) publish('downloading', 'downloading Palisade ' + stage.version + '…', percent);
+          if (!signal.aborted && percent !== progress) publish('downloading', 'downloading Fireband ' + stage.version + '…', percent);
         }, { signal });
         signal.throwIfAborted();
         publish('verifying', 'verifying the downloaded installer…', 100);
@@ -219,7 +219,7 @@ function createUpdateController(getWindow, onStatus = () => {}, {
         if (!matches(receipt, stage)) throw Error('Downloaded update differs from the signed release.');
         journal.set({ stage: { ...stage, phase: 'staged' } });
         verified = receipt;
-        publish('staged', 'Palisade ' + stage.version + ' is ready to restart.', 100);
+        publish('staged', 'Fireband ' + stage.version + ' is ready to restart.', 100);
         return true;
       } catch {
         if (!stopped && journal.get().stage?.id === stage.id) {
@@ -239,8 +239,8 @@ function createUpdateController(getWindow, onStatus = () => {}, {
       if (!stage || !matches(verified, stage)) return false;
       try {
         if (!onQuit) {
-          const answer = await notify({ type: 'question', title: 'Restart Palisade?',
-            message: 'Restart to install Palisade ' + stage.version + '?',
+          const answer = await notify({ type: 'question', title: 'Restart Fireband?',
+            message: 'Restart to install Fireband ' + stage.version + '?',
             detail: 'Save your work and finish calls and assistance before restarting.',
             buttons: ['Restart and update', 'Later'], defaultId: 1, cancelId: 1 });
           if (answer.response !== 0 || signal.aborted) return false;
@@ -274,13 +274,13 @@ function createUpdateController(getWindow, onStatus = () => {}, {
           publish('awaiting-safe-restart', 'waiting for the native updater to confirm the restart…');
         } });
         handoffAcknowledged = true;
-        publish('installing', 'installing Palisade ' + stage.version + ' after exit.');
+        publish('installing', 'installing Fireband ' + stage.version + ' after exit.');
         return true;
       } catch (error) {
         if (!stopped) {
           if (commitSent || error?.commitSent) {
             handoffUncertain = true;
-            publish('failed', 'restart could not be confirmed. An authorized update may run when Palisade exits.');
+            publish('failed', 'restart could not be confirmed. An authorized update may run when Fireband exits.');
             void checkHandoff();
           } else {
             if (journal.get().stage?.phase === 'handoff') {
@@ -321,8 +321,8 @@ function createUpdateController(getWindow, onStatus = () => {}, {
         await notify({ type: 'info', message: 'The update manager is included in installed Windows builds.', buttons: ['OK'] });
         return;
       }
-      const answer = await notify({ type: 'question', title: 'Palisade Update Manager',
-        message: 'Open the update manager and exit Palisade?',
+      const answer = await notify({ type: 'question', title: 'Fireband Update Manager',
+        message: 'Open the update manager and exit Fireband?',
         detail: 'Save your work first. The manager checks for releases and handles installation, updates and repairs. Your profile is retained.',
         buttons: ['Open Update Manager and exit', 'Cancel'], defaultId: 1, cancelId: 1 });
       if (answer.response !== 0 || stopped) return;
@@ -351,13 +351,13 @@ function createUpdateController(getWindow, onStatus = () => {}, {
       if (directory) await fs.rm(directory, { recursive: true, force: true }).catch(() => {});
       if (preparing) {
         onStatus('Updates: exit postponed');
-        await notify({ type: 'warning', message: 'Palisade could not safely prepare to exit.',
+        await notify({ type: 'warning', message: 'Fireband could not safely prepare to exit.',
           detail: 'Wait for any assistance or file transfers to finish, then try again. The update manager was not opened.', buttons: ['OK'] });
         return;
       }
       onStatus('Updates: manager unavailable');
-      await notify({ type: 'warning', message: 'Palisade could not open its update manager.',
-        detail: 'Use the official Palisade Update Manager to update or repair this installation. Palisade has not been changed.', buttons: ['OK'] });
+      await notify({ type: 'warning', message: 'Fireband could not open its update manager.',
+        detail: 'Use the official Fireband Update Manager to update or repair this installation. Fireband has not been changed.', buttons: ['OK'] });
     } finally { managerBusy = false; }
   }
   async function onQuit() {

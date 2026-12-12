@@ -391,7 +391,7 @@ pub fn known_root() -> Result<PathBuf> {
     }
     let _local = Directories::hold(&local)?;
     // Separate from the roaming Electron profile and the Assist identity store.
-    Ok(local.join("Palisade-Updates-v1"))
+    Ok(local.join("Fireband-Updates-v1"))
 }
 
 pub struct Stage {

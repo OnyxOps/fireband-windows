@@ -9,7 +9,7 @@ const installedSessions = new WeakSet();
 function installControlsProtocol(session) {
   if (installedSessions.has(session)) return;
   installedSessions.add(session);
-  const types = { '/window-chrome.html': 'text/html', '/window-chrome.css': 'text/css', '/window-chrome.js': 'text/javascript', '/assist-picker.html': 'text/html', '/assist-picker.css': 'text/css', '/assist-picker.js': 'text/javascript', '/assist-provider.html': 'text/html', '/assist-input.html': 'text/html' };
+  const types = { '/fonts/Inter.ttf': 'font/ttf', '/fonts/SpaceGrotesk.ttf': 'font/ttf', '/window-chrome.html': 'text/html', '/window-chrome.css': 'text/css', '/window-chrome.js': 'text/javascript', '/assist-picker.html': 'text/html', '/assist-picker.css': 'text/css', '/assist-picker.js': 'text/javascript', '/assist-provider.html': 'text/html', '/assist-input.html': 'text/html' };
   session.protocol.handle('palisade-controls', async (request) => {
     const url = new URL(request.url);
     const type = types[url.pathname];
@@ -46,8 +46,8 @@ function lockLocalContents(contents) {
 
 function createDesktopWindow({ partition, icon, nativeAssist = false, nativeCapture = false, onSettings = () => ({}), onDeviceAction = () => {}, onMediaSettings = () => {} }) {
   const window = new BrowserWindow({
-    title: 'Palisade', width: 1240, height: 780, minWidth: 640, minHeight: 440,
-    backgroundColor: '#0d0f14', icon, show: false, autoHideMenuBar: true,
+    title: 'Fireband', width: 1240, height: 780, minWidth: 640, minHeight: 440,
+    backgroundColor: '#14110f', icon, show: false, autoHideMenuBar: true,
     frame: false, titleBarStyle: 'hidden',
     webPreferences: { ...SECURE_WEB_PREFERENCES, partition: 'palisade-window-chrome', javascript: false },
   });
@@ -60,7 +60,7 @@ function createDesktopWindow({ partition, icon, nativeAssist = false, nativeCapt
     ...SECURE_WEB_PREFERENCES, partition: 'palisade-window-controls', javascript: true,
     preload: path.join(__dirname, 'window-controls-preload.cjs'),
   } });
-  view.setBackgroundColor('#0d0f14');
+  view.setBackgroundColor('#14110f');
   controls.setBackgroundColor('#00000000');
   window.contentView.addChildView(view);
   window.contentView.addChildView(controls);
@@ -121,7 +121,7 @@ function createDesktopWindow({ partition, icon, nativeAssist = false, nativeCapt
   lockLocalContents(window.webContents);
   lockLocalContents(controls.webContents);
   // Only the local empty strip is draggable; hosted page elements remain interactive.
-  void window.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;"><style>html{margin:0;width:100%;height:36px;background:#0d0f14}body{margin:0;width:calc(100% - ' + (CONTROLS_WIDTH + CONTROLS_RIGHT_INSET) + 'px);height:36px;app-region:drag;-webkit-app-region:drag}</style>'));
+  void window.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;"><style>html{margin:0;width:100%;height:36px;background:#14110f}body{margin:0;width:calc(100% - ' + (CONTROLS_WIDTH + CONTROLS_RIGHT_INSET) + 'px);height:36px;app-region:drag;-webkit-app-region:drag}</style>'));
   void controls.webContents.loadURL(controlsUrl);
   return { window, contents: view.webContents, refreshSettings: publishState,
     showSettings: (section) => { settingsOpen = true; layout(); publishState(section); controls.webContents.focus(); } };

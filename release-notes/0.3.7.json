@@ -9,7 +9,8 @@
       "category": "improved",
       "items": [
         "The Windows app and setup manager use Fireband branding and open the Fireband website.",
-        "Updates and support use OnyxOps/fireband-windows. Existing Windows identity, executable names and profile data remain compatible."
+        "Updates and support use OnyxOps/fireband-windows. Existing Windows identity, executable names and profile data remain compatible.",
+        "The manager replaces detected Palisade and removes its old local profile and cache after verifying Fireband. Fireband uses a separate local profile that is retained on future updates."
       ]
     },
     {
@@ -21,6 +22,6 @@
     }
   ],
   "compatibility": [
-    "Windows 10 and 11 on x64. Existing account data and desktop preferences are retained."
+    "Windows 10 and 11 on x64. Fireband local data and server-side messages are retained; old local Palisade data is removed after verified replacement. A fresh Fireband profile requires signing in again."
   ]
 }

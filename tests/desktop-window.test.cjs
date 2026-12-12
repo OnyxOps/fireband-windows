@@ -165,7 +165,7 @@ test('tray close stays silent, explicit notification click restores the app, and
   const profile = { webRequest: { onBeforeRequest() {} }, setPermissionRequestHandler(fn) { this.request = fn; }, setPermissionCheckHandler(fn) { this.check = fn; }, setDevicePermissionHandler() {}, setDisplayMediaRequestHandler(fn) { this.display = fn; },
     flushStorageData() { storageFlushed = true; }, cookies: { flushStore: () => cookies } };
   let appId;
-  const app = Object.assign(new EventEmitter(), { setName() {}, setAppUserModelId(value) { appId = value; }, requestSingleInstanceLock: () => true,
+  const app = Object.assign(new EventEmitter(), { setName() {}, setPath() {}, setAppUserModelId(value) { appId = value; }, requestSingleInstanceLock: () => true,
     whenReady: () => Promise.resolve(), isReady: () => true, getPath: () => 'fixture-profile', getLoginItemSettings: () => ({ openAtLogin: false }), getVersion: () => '0.2.2', quit: () => {
       let prevented = false;
       app.emit('before-quit', { preventDefault() { prevented = true; } });

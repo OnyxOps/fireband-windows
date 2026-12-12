@@ -17,6 +17,10 @@ npm run package:win
 
 `build:manager` builds the manager from `manager/`, verifies its bytes through a generated SHA-256 pin, and stages it for the desktop build. Do not change the manager source after building without rebuilding and regenerating its pin.
 
-See [Fireband migration and release guide](docs/FIREBAND-MIGRATION.md) before publishing. The existing Windows profile, app ID, native protocols and executable names intentionally retain Palisade identifiers. The setup release asset also remains `Palisade-Setup-<version>-x64.exe` so the authenticated native update contract stays compatible.
+See [Fireband migration and release guide](docs/FIREBAND-MIGRATION.md) before publishing. The Windows app ID, native protocols and executable names retain their existing identifiers. Fireband stores its local profile separately. The setup release asset also remains `Palisade-Setup-<version>-x64.exe` so the authenticated native update contract stays compatible.
 
 No release has been published or installed by this migration. Public release qualification requires Windows installation/upgrade/relaunch/session-preservation testing and configured signing credentials. Assist remains disabled.
+
+## Local-data policy update
+
+Legacy Palisade replacement now removes old local profiles, settings and cache only after the Fireband install is verified. Fireband has its own profile at `%APPDATA%\Fireband`, which is always retained. Server-side messages and files are not deleted. See [Legacy replacement](docs/FIREBAND-LEGACY-REPLACEMENT.md).

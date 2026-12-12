@@ -1,10 +1,7 @@
-# Palisade brand assets
+# Fireband visual identity
 
-These are the original Palisade identity graphics provided by Onyx Operations Group.
+The supplied December 2026 launch kit is retained in assets/fireband-launch-kit. It is design reference material, not application or security policy.
 
-- `palisade-shield.png`: primary shield mark, suitable for application icons and compact layouts.
-- `palisade-wordmark.png`: horizontal shield and PALISADE wordmark for headers, installers and site presentation.
+The mark and dark wordmark are exact crops of Brand sheet.png (2880 by 2520): mark x=2015 y=1063 width=134 height=134; wordmark x=2010 y=1050 width=610 height=160. Mark corner background is transparent. Windows icon sizes and the amber unread badge are derived from this mark. The existing Onyx Operations Group publisher mark is retained.
 
-The source images have transparent backgrounds. Keep their colors, proportions and artwork intact. Export other sizes or file formats from these originals.
-
-The Palisade name, logos and other brand identifiers are reserved by Onyx Operations Group. These assets are not licensed under the repository's Apache 2.0 software license.
+Palette: Ember #FF5A1F, Char #14110F, Ash #F6EFE6, Spark #FFB020. Desktop UI and manager use locally bundled Inter and Space Grotesk. Font licenses are included beside the fonts. Fireband marks and supplied launch materials remain reserved by Onyx Operations Group; the repository software license does not grant trademark rights.

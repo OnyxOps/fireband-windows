@@ -15,7 +15,7 @@ const { validateBreadcrumb, parseStack, exceptionType, CATEGORIES, SUBSYSTEMS, O
 //
 // Every summary is validated against the Testing Center contract before it is stored, and is
 // only stored: the signed-in page sends it later, with consent (bridge.cjs). A diagnostics fault
-// never stops Palisade: every hook is wrapped and failures are ignored.
+// never stops Fireband: every hook is wrapped and failures are ignored.
 
 const HANG_AFTER_MS = 15000;
 const MAX_CRUMBS = 50;
@@ -169,8 +169,8 @@ async function promptRecovery({ dialog, window, recovery }) {
   if (!previous) return false;
   const loop = previous.crashLoop;
   const result = await dialog.showMessageBox(window, {
-    type: 'warning', title: 'Palisade closed unexpectedly',
-    message: loop ? 'Palisade has closed unexpectedly several times in a few minutes.' : 'Palisade did not close normally last time.',
+    type: 'warning', title: 'Fireband closed unexpectedly',
+    message: loop ? 'Fireband has closed unexpectedly several times in a few minutes.' : 'Fireband did not close normally last time.',
     detail: (loop
       ? 'If it keeps happening, check for updates in Settings → Updates, or reinstall with the official installer. '
       : 'This can also happen when Windows restarts or the PC loses power. ') +
