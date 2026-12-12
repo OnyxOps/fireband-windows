@@ -110,7 +110,7 @@ app.whenReady().then(async () => {
   inspect.attach('1.3');
   await inspect.sendCommand('DOM.enable'); await inspect.sendCommand('CSS.enable');
   const { root } = await inspect.sendCommand('DOM.getDocument');
-  for (const [selector, expected, filename] of [['#minimize', 'rgb(111, 178, 255)', 'controls-blue.png'], ['#close', 'rgb(239, 68, 68)', 'controls-red.png']]) {
+  for (const [selector, expected, filename] of [['#minimize', 'rgb(255, 138, 84)', 'controls-ember.png'], ['#close', 'rgb(239, 68, 68)', 'controls-red.png']]) {
     const { nodeId } = await inspect.sendCommand('DOM.querySelector', { nodeId: root.nodeId, selector });
     await inspect.sendCommand('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover'] });
     await pause(160);
@@ -131,6 +131,6 @@ app.whenReady().then(async () => {
   assert.equal(closed, true);
   owner.destroy(); await pause(100);
   assert.equal(remote.isDestroyed(), true); assert.equal(controls.isDestroyed(), true);
-  await fs.writeFile(resultFile, JSON.stringify({ passed: true, separateControlsStrip: true, localBridgeOnly: true, minimizeMaximizeRestoreClose: true, blueHover: true, redHover: true, cleanup: true }));
+  await fs.writeFile(resultFile, JSON.stringify({ passed: true, separateControlsStrip: true, localBridgeOnly: true, minimizeMaximizeRestoreClose: true, emberHover: true, redHover: true, cleanup: true }));
   clearTimeout(deadline); app.exit(0);
 }).catch((error) => { syncFs.writeFileSync(resultFile, JSON.stringify({ passed: false, error: error.stack })); owner?.destroy(); clearTimeout(deadline); app.exit(1); });
