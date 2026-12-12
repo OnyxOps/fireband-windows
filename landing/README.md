@@ -1,7 +1,7 @@
 # Fireband landing page
 
-Deploy index.html to the document root for fireband.app and keep its existing brand images and fonts in place. The Windows buttons download Fireband-Manager-x64.exe directly. GitHub serves the executable as an attachment and selects the latest stable Fireband Windows release.
+The VPS serves the landing page from /srv/fireband/public/index.html. Existing fonts and brand images live under the same document root. The nginx policy allows scripts served from the site's own origin.
 
-The Windows release workflow adds this stable-name copy to each release. Its bytes match the versioned Manager asset. The signed versioned asset names and update manifests remain in place for desktop and Manager updates.
+Both buttons download /downloads/Fireband-Manager-x64.exe directly from fireband.app. The systemd timer mirrors the Manager from the latest stable Fireband Windows release hourly. The service checks the published size and SHA-256 before atomically replacing the file. Failed checks leave the last verified copy available. The release workflow includes the stable-name Manager asset alongside the signed, versioned update assets.
 
-After deploying, check both Windows buttons on fireband.app. They should start an executable download without opening a release page.
+VPS configuration is in vps/. Install the mirror script at /usr/local/libexec/fireband-mirror-release.py, install the service and timer in /etc/systemd/system/, and run it under the unprivileged fireband-mirror system account. Add the download location to the Fireband nginx server block, run nginx -t and reload nginx before switching the links. Check the timer with systemctl list-timers fireband-release-mirror.timer and review sync results with journalctl -u fireband-release-mirror.service.
