@@ -197,13 +197,15 @@ jobs:
           $manager = Get-Content assets/manager-release.json -Raw | ConvertFrom-Json
           node -e "require('./scripts/bundle-manager.cjs').verifyManager(require('node:path').join('out', require('./assets/manager-release.json').filename)).catch(e => { console.error(e.message); process.exitCode = 1; })"
           if ($LASTEXITCODE -ne 0) { throw 'Release manager verification failed.' }
+          $managerAlias = Join-Path 'out' 'Fireband-Manager-x64.exe'
+          Copy-Item -LiteralPath (Join-Path 'out' $manager.filename) -Destination $managerAlias
           $existing = gh release view $tag --json isDraft,targetCommitish | ConvertFrom-Json
           if ($LASTEXITCODE -eq 0) {
             if (-not $existing.isDraft -or $existing.targetCommitish -ne $env:GITHUB_SHA) { throw 'Refusing to modify an existing release or an unrelated draft.' }
-            gh release upload $tag "out/Palisade-Setup-$version-x64.exe" "out/release.json" "out/release-v2.json" "out/release-v3.json" "out/release-notes-v1.json" "out/manager-update-v1.json" "out/SHA256SUMS" (Join-Path 'out' $manager.filename) --clobber
+            gh release upload $tag "out/Palisade-Setup-$version-x64.exe" "out/release.json" "out/release-v2.json" "out/release-v3.json" "out/release-notes-v1.json" "out/manager-update-v1.json" "out/SHA256SUMS" (Join-Path 'out' $manager.filename) $managerAlias --clobber
             if ($LASTEXITCODE -ne 0) { throw 'Release asset upload failed.' }
             gh release edit $tag --draft=false --latest
           } else {
-            gh release create $tag "out/Palisade-Setup-$version-x64.exe" "out/release.json" "out/release-v2.json" "out/release-v3.json" "out/release-notes-v1.json" "out/manager-update-v1.json" "out/SHA256SUMS" (Join-Path 'out' $manager.filename) --title "Fireband Desktop v$version" --notes-file "docs/RELEASE-$version.md" --verify-tag
+            gh release create $tag "out/Palisade-Setup-$version-x64.exe" "out/release.json" "out/release-v2.json" "out/release-v3.json" "out/release-notes-v1.json" "out/manager-update-v1.json" "out/SHA256SUMS" (Join-Path 'out' $manager.filename) $managerAlias --title "Fireband Desktop v$version" --notes-file "docs/RELEASE-$version.md" --verify-tag
           }
           if ($LASTEXITCODE -ne 0) { throw 'Release publication failed.' }
