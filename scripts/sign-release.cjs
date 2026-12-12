@@ -58,3 +58,21 @@ writeFileSync(path.join(outputDir, 'release-v3.json'), JSON.stringify(currentEnv
 writeFileSync(path.join(outputDir, NOTES_ASSET), JSON.stringify(notesEnvelope, null, 2) + '\n');
 writeFileSync(path.join(outputDir, 'SHA256SUMS'), `${modern.sha256}  ${modern.filename}\n`);
 console.log(`Signed manifest: ${dest}`);
+
+// Desktop-only local signing remains supported. Production signs both artifacts.
+const managerFile = process.argv[4];
+if (managerFile) {
+  const { MANAGER_METADATA, signManager, verifyManagerUpdate } = require('../manager/src/updates/manager-manifest.cjs');
+  const pinned = require('../assets/manager-release.json');
+  const bytes = readFileSync(managerFile);
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  if (bytes.length !== pinned.size || sha256 !== pinned.sha256 || path.basename(managerFile) !== pinned.filename) {
+    throw Error('Manager binary differs from the release pin.');
+  }
+  const version = /^Fireband-Manager-(\d+\.\d+\.\d+)-x64\.exe$/.exec(pinned.filename)?.[1];
+  const signedManager = signManager({
+    version, desktopVersion: pkg.version, filename: pinned.filename, size: bytes.length, sha256
+  }, privateKey);
+  verifyManagerUpdate(signedManager, currentEnvelope, trusted, transitions);
+  writeFileSync(path.join(outputDir, MANAGER_METADATA), JSON.stringify(signedManager, null, 2) + '\n');
+}

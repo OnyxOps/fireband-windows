@@ -54,7 +54,7 @@ async function discover(key, signal, fetchFn = fetch, transitions = packagedTran
     } catch { /* Missing/invalid notes cannot authorize or block an authenticated installer. */ }
   }
   callerSignal?.throwIfAborted();
-  return { manifest, notes: notesView?.summary || 'Verified release notes are unavailable.', notesPair, source: 'online' };
+  return { manifest, notes: notesView?.summary || 'Verified release notes are unavailable.', notesPair, envelope, source: 'online' };
 }
 function enforceVersion(manifest, installed, highest, architecture = process.arch) {
   if (architecture !== 'x64') throw new Error('This package supports Windows x64 only.');

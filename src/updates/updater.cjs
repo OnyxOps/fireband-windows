@@ -139,7 +139,7 @@ function createUpdateController(getWindow, onStatus = () => {}, {
     }
   }
 
-  async function check(manual = false) {
+  async function check(manual = false, { startup = false } = {}) {
     if (!supported()) {
       if (manual) await notify({ type: 'info', message: 'Update checks are available in packaged Windows builds.', buttons: ['OK'] });
       return;
@@ -191,7 +191,12 @@ function createUpdateController(getWindow, onStatus = () => {}, {
         }
       }
     });
-    if (shouldDownload) void downloadUpdate();
+    if (startup && result && preferences().autoCheck && preferences().autoDownload && !paused() && canInstallOnQuit()) {
+      if (shouldDownload) await downloadUpdate();
+      if (verified && preferences().autoCheck && preferences().autoDownload && !paused() && canInstallOnQuit()) {
+        await restart({ startup: true });
+      }
+    } else if (shouldDownload) void downloadUpdate();
     return result;
   }
 
@@ -232,13 +237,13 @@ function createUpdateController(getWindow, onStatus = () => {}, {
     });
   }
 
-  async function restart({ onQuit = false } = {}) {
+  async function restart({ onQuit = false, startup = false } = {}) {
     if (!native || !verified || active() || stopped) return false;
     const result = await perform('restart', async signal => {
       const stage = journal.get().stage;
       if (!stage || !matches(verified, stage)) return false;
       try {
-        if (!onQuit) {
+        if (!onQuit && !startup) {
           const answer = await notify({ type: 'question', title: 'Restart Fireband?',
             message: 'Restart to install Fireband ' + stage.version + '?',
             detail: 'Save your work and finish calls and assistance before restarting.',
@@ -413,7 +418,9 @@ function createUpdateController(getWindow, onStatus = () => {}, {
     powerMonitor.on('resume', resume);
     app.once('will-quit', stop);
     scheduleSnooze();
-    void perform('recover', recover).then(() => { if (!stopped) resume(); });
+    void perform('recover', recover).then(() => {
+      if (!stopped && preferences().autoCheck && !paused()) return check(false, { startup: true });
+    });
   }
   return { check, openManager, start, stop, notesState, downloadUpdate, restart, cancel, settingsChanged, onQuit };
 }

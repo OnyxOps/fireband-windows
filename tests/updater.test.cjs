@@ -348,3 +348,16 @@ test('missing commit acknowledgement blocks Manager and retries until an authent
   await h.controller.openManager();
   assert.equal(h.calls.some(call => call[0] === 'spawn'), true);
 });
+
+test('launch installs a newer verified release without a click and respects the startup safety gate', async () => {
+  for (const allowed of [true, false]) {
+    const h = await nativeHarness({ canInstallOnQuit: () => allowed });
+    h.controller.start();
+    await h.settle();
+    await h.settle();
+    assert.equal(h.activity.includes('apply'), allowed);
+    assert.equal(h.quit(), Number(allowed));
+    assert.equal(h.prompts.length, 0);
+    h.controller.stop();
+  }
+});

@@ -7,6 +7,7 @@ const { Settings } = require('./config.cjs');
 const windows = require('./windows.cjs');
 const { removeLegacyData } = require('./legacy-data.cjs');
 const updates = require('./updates/service.cjs');
+const { updatePortableManager } = require('./updates/self-update.cjs');
 const { createNotesHistory } = require('./updates/notes-history.cjs');
 const { compareVersions, verifyDownloadedFile } = require('./updates/release.cjs');
 const { resolveAsset } = require('./ui-protocol.cjs');
@@ -248,6 +249,25 @@ async function initialize() {
     // Discover the latest signed release on every launch, including fresh installations.
     // Keep a verified offline offer available if the online check fails.
     await check(signal);
+    if (app.isPackaged && process.platform === 'win32') {
+      try {
+        const updating = await updatePortableManager({
+          target: process.env.PORTABLE_EXECUTABLE_FILE, version: app.getVersion(),
+          root: key, release: offer?.envelope, installation: selected, signal,
+          onProgress: () => {
+            state.message = 'Downloading the signed Fireband Manager update...';
+            state.canCancel = true;
+            push();
+          }
+        });
+        if (updating) {
+          busy = false;
+          app.quit();
+        }
+      } catch {
+        state.recovery = 'The manager update could not be prepared. You can continue using this version.';
+      }
+    }
   });
 }
 if (locked) {

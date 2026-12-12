@@ -20,6 +20,15 @@ async function main() {
       readFileSync(path.join(directory, 'SHA256SUMS'), 'utf8') !== `${modern.sha256}  ${modern.filename}\n`) {
     throw new Error('Release artifacts failed verification.');
   }
+  if (process.argv.includes('--require-manager')) {
+    const { MANAGER_METADATA, verifyManagerUpdate } = require('../manager/src/updates/manager-manifest.cjs');
+    const pinned = require('../assets/manager-release.json');
+    const manager = verifyManagerUpdate(JSON.parse(readFileSync(path.join(directory, MANAGER_METADATA))), currentEnvelope, key, transitions);
+    if (manager.filename !== pinned.filename || manager.size !== pinned.size || manager.sha256 !== pinned.sha256) {
+      throw Error('Signed manager update does not match the pinned artifact.');
+    }
+    await require('./bundle-manager.cjs').verifyManager(path.join(directory, manager.filename), manager);
+  }
   console.log(`Verified all three signed manifests and installer for ${modern.version}`);
 }
 main().catch((error) => { console.error(error.message); process.exitCode = 1; });

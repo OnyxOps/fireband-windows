@@ -27,3 +27,7 @@ This is source and local build preparation, not a production deployment. No DNS,
 ## Local-data policy update
 
 Legacy Palisade replacement now removes old local profiles, settings and cache only after the Fireband install is verified. Fireband has its own profile at `%APPDATA%\Fireband`, which is always retained. Server-side messages and files are not deleted. See [Legacy replacement](FIREBAND-LEGACY-REPLACEMENT.md).
+
+Both Windows apps pull signed updates from OnyxOps/fireband-windows. The installed desktop app checks at launch and applies a verified update through its safe restart when automatic checks and downloads are enabled. A paused updater or active assistance can defer installation. The portable manager checks at launch for its own signed update on the same desktop release. It replaces its writable launcher and reopens with the selected installation when applicable. A read-only or renamed launcher can still be updated by downloading the official manager. Older managers require an initial download of a self-updating version.
+
+The GitHub repository is currently private. The apps use unauthenticated HTTPS release requests, so the selected release feed must be readable without a GitHub login before the updates can roll out. Keep GitHub credentials out of the binaries.
