@@ -1,3 +1,4 @@
+!include "${BUILD_RESOURCES_DIR}\fireband-destination.nsh"
 !include "${BUILD_RESOURCES_DIR}\no-force-close.nsh"
 
 !macro customInit
@@ -6,6 +7,18 @@
     ; The child must acquire its own exclusion before reaching installSection.
     ${If} ${UAC_IsInnerInstance}
       !insertmacro customCheckAppRunning
+    ${EndIf}
+  !endif
+!macroend
+
+!macro customInstallMode
+  ; All-users setup removes both its own registration and the invoking user's copy.
+  !ifndef BUILD_UNINSTALLER
+    ReadRegStr $R4 HKLM "${UNINSTALL_REGISTRY_KEY}" "DisplayName"
+    StrCpy $R5 $R4 9
+    ${If} $R4 == "Palisade"
+    ${OrIf} $R5 == "Palisade "
+      StrCpy $isForceMachineInstall "1"
     ${EndIf}
   !endif
 !macroend

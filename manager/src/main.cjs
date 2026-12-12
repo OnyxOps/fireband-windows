@@ -5,6 +5,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const { Settings } = require('./config.cjs');
 const windows = require('./windows.cjs');
+const { planInstall } = require('./install-plan.cjs');
 const { removeLegacyData } = require('./legacy-data.cjs');
 const updates = require('./updates/service.cjs');
 const { updatePortableManager } = require('./updates/self-update.cjs');
@@ -43,6 +44,8 @@ async function refresh() {
   state.installed = await windows.detectInstallations();
   state.current = selected ? await windows.inspectInstallation(selected, state.installed.find(x => x.path === selected)) :
     state.installed[0] || { status: 'missing', path: windows.defaultInstallPath(), version: null };
+  state.installPath = planInstall(state.current, state.installed).directory;
+  state.replacesLegacy = state.current.legacy || state.installed.some(entry => entry.legacy);
   for (const installation of [...state.installed, state.current]) {
     if (!installation.version) continue;
     compareVersions(installation.version, '0.0.0');
@@ -83,11 +86,13 @@ async function check(signal) {
     await log('release.verified');
   } catch (e) { state.service = 'Unavailable or verification failed'; throw e; }
 }
-async function finishLegacyCleanup(legacyPath) {
-  if (await windows.detectLegacyExecutable(legacyPath)) {
-    throw new Error('Installation verified, but the old application is still present. Old local data has been kept.');
+async function finishLegacyCleanup(legacyPaths) {
+  for (const legacyPath of legacyPaths) {
+    if (await windows.detectLegacyExecutable(legacyPath)) {
+      throw new Error('Installation verified, but a Palisade installation is still present. Old local data has been kept.');
+    }
+    await windows.ensureClientClosed(legacyPath);
   }
-  await windows.ensureClientClosed(legacyPath);
   await removeLegacyData();
 }
 async function install(signal) {
@@ -95,13 +100,15 @@ async function install(signal) {
   await refresh();
   const manifest = offer.manifest;
   updates.enforceVersion(manifest, state.current?.version, settings.value.highestVersion);
-  const legacy = state.current.legacy === true;
+  const plan = planInstall(state.current, state.installed);
+  const legacyPaths = plan.legacy.map(entry => entry.path);
+  const legacy = legacyPaths.length > 0;
   if (legacy && compareVersions(manifest.version, '0.3.7') < 0) throw new Error('Installation requires Fireband 0.3.7 or later to replace Palisade.');
   const previousPath = state.current.path;
-  const directory = windows.validatePath(legacy ? path.join(path.dirname(previousPath), 'Fireband') : previousPath);
-  const machine = state.current.machine || windows.installationScope(directory);
-  await windows.ensureClientClosed(previousPath);
-  if (directory !== previousPath) await windows.ensureClientClosed(directory);
+  const directory = windows.validatePath(plan.directory);
+  const machine = plan.machine || windows.installationScope(directory);
+  const affected = new Set([previousPath, directory, ...legacyPaths]);
+  for (const folder of affected) await windows.ensureClientClosed(folder);
   const answer = await dialog.showMessageBox(win, { type: 'question', title: 'Install Fireband',
     message: legacy ? 'Replace Palisade with Fireband ' + manifest.version + '?' : state.current.status === 'missing' ? 'Install Fireband ' + manifest.version + '?' : 'Update or repair Fireband ' + manifest.version + '?',
     detail: (legacy ? 'Palisade application files will be replaced and its old local profile, settings and cache will be deleted after Fireband is verified. Existing Fireband data and server-side messages are kept.\n\n' : '') + 'Destination: ' + directory + '\nSave your work and close Fireband. This manager will install the verified package. Windows may request administrator permission. Your Fireband profile and sessions will be retained. The selected folder and shortcut preference will be used.',
@@ -133,18 +140,17 @@ async function install(signal) {
     signal.throwIfAborted();
     state.canCancel = false; installing = true; state.phase = 'installing'; state.progress = null;
     state.message = 'Installing Fireband... Approve the Windows administrator prompt if one appears.'; push();
-    settings.value.pending = { version: manifest.version, path: directory, ...(legacy ? { legacyPath: previousPath } : {}) };
+    settings.value.pending = { version: manifest.version, path: directory, ...(legacy ? { legacyPaths } : {}) };
     let installationVerified = false;
     settings.record(manifest.version, 'started'); await settings.save(); await log('installation.started');
     try {
-      await windows.ensureClientClosed(previousPath);
-      if (directory !== previousPath) await windows.ensureClientClosed(directory);
+      for (const folder of affected) await windows.ensureClientClosed(folder);
       await windows.runInstaller(file, directory, settings.value.desktopShortcut, machine);
       state.phase = 'verifying'; state.message = 'Checking installed application files and version…'; push();
       selected = directory; await refresh();
       if (state.current.status !== 'installed' || state.current.version !== manifest.version || (legacy && state.current.legacy !== false)) throw new Error('The installer finished, but the expected application version was not found. Locate the installation or retry Repair.');
       installationVerified = true;
-      if (legacy) { state.message = 'Fireband is verified. Removing old local Palisade data...'; push(); await finishLegacyCleanup(previousPath); }
+      if (legacy) { state.message = 'Fireband is verified. Removing old local Palisade data...'; push(); await finishLegacyCleanup(legacyPaths); }
       settings.record(manifest.version, 'completed'); settings.value.pending = null; await settings.save();
       state.phase = 'complete'; state.message = 'Fireband ' + manifest.version + ' is ready.';
       await log('installation.completed');
@@ -233,7 +239,7 @@ async function initialize() {
         const completed = await settings.recoverPending(windows.inspectInstallation, finishLegacyCleanup);
         state.recovery = completed ? 'The previous installation completed and its version was verified.' : 'The previous installation was interrupted. Check the application folder and retry Repair.';
       } catch (error) {
-        if (!settings.value.pending?.legacyPath) throw error;
+        if (!settings.value.pending?.legacyPaths?.length && !settings.value.pending?.legacyPath) throw error;
         state.recovery = 'Old local cleanup is pending. Close any remaining Palisade processes and relaunch this manager to retry.';
       }
     }

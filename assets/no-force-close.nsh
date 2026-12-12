@@ -69,6 +69,9 @@
   ; The outer installer retains exclusion across its old-uninstaller child.
   !ifndef BUILD_UNINSTALLER
     !insertmacro palisadeInstallGate
+    !ifmacrodef firebandRedirectLegacyDestination
+      !insertmacro firebandRedirectLegacyDestination
+    !endif
   !endif
   nsProcess::_FindProcess /NOUNLOAD "${APP_EXECUTABLE_FILENAME}"
   Pop $R0
