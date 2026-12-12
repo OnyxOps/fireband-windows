@@ -88,3 +88,11 @@ Never suppress signature failures, permit a downgrade, disable TLS checks or use
 ## Version 0.2.3 manager handoff
 
 Version 0.2.3 delegates interactive update discovery and installation to the bundled, pinned manager. The manager verifies the root-signed compatibility manifest and installer digest; v2/v3 manifests and SHA256SUMS are also generated and verified by the release pipeline. The signing root is unchanged from 0.2.2. The client no longer schedules background checks itself. The manager dependency has a committed SHA-256 and length pin and is included as a separately named release asset, never as a signing credential. Review authenticated rotation compatibility with the manager before activating a successor key.
+
+## Fireband Windows trust bootstrap
+
+Fireband Desktop 0.3.7 and Manager 1.0.3 now pin the Fireband Ed25519 public key. Its SHA-256 fingerprint over the SPKI DER is:
+
+`47eb317044be785871acb65fe49182f7efb04f5076284c9c132d7d52fad0685e`
+
+The earlier fingerprints above describe historical builds. There is no signed transition from those keys to the Fireband key. Users must manually install the new Manager and use it to install the matching Fireband desktop build once. Subsequent releases signed by the new key can update those installations. Keep the private key outside the repository and out of release assets.

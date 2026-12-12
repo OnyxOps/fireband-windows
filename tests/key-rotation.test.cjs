@@ -104,6 +104,6 @@ test('authenticated successor cannot authorize a release below the installed ver
 test('manual test-client bootstrap pins the supplied SPKI Ed25519 key', async () => {
   const old = await readFile(path.join(__dirname, '../assets/update-public-key.pem'));
   assert.match(old.toString(), /^-----BEGIN PUBLIC KEY-----/);
-  assert.equal(fingerprint(old), '59337b8e1ba2145ff688c6674f5c09c633cc9c2b80e8ee57eab82eded3eaa781');
+  assert.equal(fingerprint(old), '47eb317044be785871acb65fe49182f7efb04f5076284c9c132d7d52fad0685e');
   resolveTrust(old, JSON.parse(await readFile(path.join(__dirname, '../assets/update-key-transitions.json'))), require('../package.json').version);
 });
