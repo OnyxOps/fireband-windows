@@ -78,7 +78,7 @@ or anything else.
 
 ## Crash recovery
 
-After an unexpected end, the main window shows "Palisade closed unexpectedly" once it is ready.
+After a recorded crash or a crash loop, the main window offers to report the problem. A single inferred unclean exit stays in local diagnostics without interrupting launch. Fireband records Windows shutdown, restart, or sign-out when Windows confirms the session is ending.
 "Report the problem" asks the page to open **Report a bug** (the request waits until a signed-in
 page asks for it). There the person can preview the desktop summaries as part of the diagnostic
 attachment and send them with that report only; they are then deleted on the PC. "Not now"

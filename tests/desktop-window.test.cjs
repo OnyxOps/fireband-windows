@@ -270,4 +270,9 @@ test('tray close stays silent, explicit notification click restores the app, and
   await new Promise(resolve => setImmediate(resolve));
   prevented = false; window.emit('close', { preventDefault: () => { prevented = true; } });
   assert.equal(prevented, false);
+  diagnosticsCalls.length = 0;
+  window.emit('query-session-end', { preventDefault() { assert.fail('Windows shutdown must not be blocked'); } });
+  assert.deepEqual(diagnosticsCalls, []);
+  window.emit('session-end');
+  assert.deepEqual(diagnosticsCalls, ['clean-exit']);
 });

@@ -320,6 +320,15 @@ function createMainWindow(profile, startupVerified) {
   contents.on('render-process-gone', () => assistCapture?.stop());
   const revokeCapture = () => { assistCapture?.stop(); void nativeAssistRuntime?.stopAll().catch(() => {}); };
   for (const name of ['lock-screen', 'suspend', 'shutdown']) powerMonitor.on(name, revokeCapture);
+  if (process.platform === 'win32') {
+    // Windows may end the process without Electron's will-quit event.
+    // The earlier query-session-end can be canceled, so record only the final event.
+    window.once('session-end', () => {
+      quitting = true;
+      diagnostics?.markCleanExit();
+      revokeCapture();
+    });
+  }
   const displayChanged = () => { assistCapture?.stop(); void nativeAssistRuntime?.stopCapture('source-lost').catch(() => {}); };
   for (const name of ['display-added', 'display-removed', 'display-metrics-changed']) screen.on(name, displayChanged);
   window.once('closed', () => {
@@ -372,7 +381,7 @@ function createMainWindow(profile, startupVerified) {
     desktopTelemetry?.lifecycle('ready', { durationMs: Math.min(coldStart, 3600000) });
     desktopTelemetry?.measure('cold-start', coldStart, 'ms', 'startup');
     desktopTelemetry?.startSampling(() => window?.isFocused?.() === true);
-    // After an unexpected end, offer (never force) a report. The page opens Report a bug.
+    // Offer a report for recorded crashes or repeated failures. The page opens Report a bug.
     if (diagnostics) {
       void promptRecovery({ dialog, window, recovery: diagnostics.recovery() }).then(report => {
         if (report) diagnosticsBridge?.requestRecovery();

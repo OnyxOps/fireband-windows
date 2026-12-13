@@ -172,7 +172,7 @@ test('monitor: main-process exceptions are observed without changing Electron’
   assert.equal(store.list().filter(e => e.report.kind === 'unclean-exit').length, 0);
 });
 
-test('monitor: an unclean previous end is inferred, not a crash, and recovery is a choice', async () => {
+test('monitor: a lone unclean exit stays in diagnostics and confirmed crashes and crash loops still offer recovery', async () => {
   const dir = tempDir();
   const first = createDiagnostics({ app: fakeApp(), crashReporter: { start() {} }, store: createStore({ dir }) });
   const before = process.listenerCount('uncaughtExceptionMonitor');
@@ -189,13 +189,18 @@ test('monitor: an unclean previous end is inferred, not a crash, and recovery is
   const prompts = [];
   const dialog = { showMessageBox: async (_w, options) => { prompts.push(options); return { response: 1 }; } };
   assert.equal(await promptRecovery({ dialog, window: null, recovery: second.recovery() }), false);
-  assert.match(prompts[0].detail, /only if you allow crash reports/);
+  assert.equal(prompts.length, 0, 'a single inferred exit does not interrupt launch');
+  for (const previous of [{ crashRecorded: true }, { crashLoop: true }]) {
+    assert.equal(await promptRecovery({ dialog, window: null, recovery: { previous } }), false);
+    assert.match(prompts.at(-1).detail, /only if you allow crash reports/);
+  }
   second.markCleanExit();
   const third = createDiagnostics({ app: fakeApp(), crashReporter: { start() {} }, store: createStore({ dir }) });
   third.start();
   for (const listener of process.listeners('uncaughtExceptionMonitor').slice(before - 0)) process.removeListener('uncaughtExceptionMonitor', listener);
   assert.equal(await promptRecovery({ dialog, window: null, recovery: third.recovery() }), false);
-  assert.equal(prompts.length, 1, 'no prompt after a clean exit');
+  assert.equal(prompts.length, 2, 'no prompt after a clean exit');
+  assert.equal(third.recovery().previous, undefined, 'a clean exit clears the previous session marker');
 });
 
 function fakeIpc() {

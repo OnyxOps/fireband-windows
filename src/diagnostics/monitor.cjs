@@ -164,16 +164,17 @@ function createDiagnostics({ app, crashReporter, store, now = Date.now, packaged
 
 /** The recovery prompt after an unexpected end. Reporting is always the person's choice. */
 async function promptRecovery({ dialog, window, recovery }) {
-  const { previous, pending } = recovery;
-  if (!previous && pending === 0) return false;
-  if (!previous) return false;
+  const { previous } = recovery;
+  // A lone unclean marker could be a power loss or an older build ending at
+  // Windows shutdown. Keep the local report without interrupting startup.
+  if (!previous || (!previous.crashLoop && !previous.crashRecorded)) return false;
   const loop = previous.crashLoop;
   const result = await dialog.showMessageBox(window, {
     type: 'warning', title: 'Fireband closed unexpectedly',
     message: loop ? 'Fireband has closed unexpectedly several times in a few minutes.' : 'Fireband did not close normally last time.',
     detail: (loop
       ? 'If it keeps happening, check for updates in Settings → Updates, or reinstall with the official installer. '
-      : 'This can also happen when Windows restarts or the PC loses power. ') +
+      : 'Fireband recorded a crash during the previous session. ') +
       'You can tell the team what happened. A short crash summary (no messages, files or memory contents) is sent only if you allow crash reports.',
     buttons: ['Report the problem', 'Not now'], defaultId: 0, cancelId: 1, noLink: true,
   });
