@@ -83,7 +83,7 @@ If the active key is lost, stop release publication. An already delegated-away k
 
 Recover through a separately authenticated installer distribution, such as a managed deployment channel or a release whose installer hash is verified using an independently trusted channel. An explicit manual reinstall can establish a new root, as with the sole test client above. Preserve the application ID, installation path and browser partition. Revoke/update affected credentials through the established incident process. A compromised bootstrap root can forge delegations for clients that have not yet received a newer packaged history; signed rotation cannot repair trust in a compromised root by itself. Require independently authenticated recovery when the trust anchor is compromised.
 
-Never suppress signature failures, permit a downgrade, disable TLS checks or use an unverified manifest as a recovery mechanism. Windows Authenticode is separate and remains optional; endpoint and PowerShell execution policies are not bypassed.
+Never suppress signature failures, permit a downgrade, disable TLS checks or use an unverified manifest as a recovery mechanism. Windows Authenticode protects the executable separately from the Ed25519 update metadata. Endpoint and PowerShell execution policies still apply.
 
 ## Version 0.2.3 manager handoff
 
@@ -96,3 +96,9 @@ Fireband Desktop 0.3.7 and Manager 1.0.3 now pin the Fireband Ed25519 public key
 `47eb317044be785871acb65fe49182f7efb04f5076284c9c132d7d52fad0685e`
 
 The earlier fingerprints above describe historical builds. There is no signed transition from those keys to the Fireband key. Users must manually install the new Manager and use it to install the matching Fireband desktop build once. Subsequent releases signed by the new key can update those installations. Keep the private key outside the repository and out of release assets.
+
+## Windows publisher for new Fireband releases
+
+Use a trusted Authenticode code-signing certificate whose publisher name is exactly **Onyx Operations Group**. The protected GitHub release environment reads `WIN_CSC_LINK` and, for a password-protected file, `WIN_CSC_KEY_PASSWORD`. For a local Manager build, provide the Windows signing credentials before running `npm run build:manager` so the Manager pin captures the signed bytes.
+
+The release workflow verifies the client, setup and Manager signatures before signing the Ed25519 metadata. Before a manual release, run `scripts/verify-windows-publisher.ps1` against those three executables before generating metadata or uploading assets. Keep the Manager component and its pin aligned with the signed binary.

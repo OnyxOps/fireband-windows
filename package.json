@@ -71,6 +71,9 @@
           ]
         }
       ],
+      "signtoolOptions": {
+        "publisherName": "Onyx Operations Group"
+      },
       "icon": "assets/icon.ico",
       "signExts": [
         "!Palisade-Update.exe",

@@ -34,6 +34,9 @@
           ]
         }
       ],
+      "signtoolOptions": {
+        "publisherName": "Onyx Operations Group"
+      },
       "icon": "assets/icon.ico"
     },
     "portable": {

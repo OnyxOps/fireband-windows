@@ -93,12 +93,21 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Pinned update manager verification failed.' }
       - name: Build Windows installer
         shell: pwsh
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
         run: |
           npm run package:win
           if ($LASTEXITCODE -ne 0) { throw 'Packaging failed.' }
           $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
           $actual = (Get-Item -LiteralPath "out/Fireband-Setup-$version-x64.exe").VersionInfo.ProductVersion
           if ($actual -notin @($version, "$version.0")) { throw 'Installer version does not match the package.' }
+          $manager = Get-Content assets/manager-release.json -Raw | ConvertFrom-Json
+          ./scripts/verify-windows-publisher.ps1 -Executable @(
+            "out/Fireband-Setup-$version-x64.exe",
+            "out/win-unpacked/Palisade.exe",
+            (Join-Path ".manager" $manager.filename)
+          )
       - name: Verify packaged window controls
         shell: pwsh
         run: |
@@ -187,6 +196,15 @@ jobs:
           path: out
       - name: Verify signed artifacts before publishing
         run: node scripts/verify-release.cjs out --require-manager
+      - name: Verify Windows publishers before publishing
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $manager = Get-Content assets/manager-release.json -Raw | ConvertFrom-Json
+          ./scripts/verify-windows-publisher.ps1 -Executable @(
+            "out/Fireband-Setup-$version-x64.exe",
+            (Join-Path "out" $manager.filename)
+          )
       - name: Publish to GitHub Releases
         shell: pwsh
         env:
