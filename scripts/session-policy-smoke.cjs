@@ -36,6 +36,20 @@ app.whenReady().then(async () => {
   assert.deepEqual(microphone, ['audio']); results.syntheticMicrophone = 'allowed-and-stopped';
   assert.equal(await contents.executeJavaScript('Notification.requestPermission()', true), 'granted');
   results.notifications = 'permission-granted-no-toast';
+  const clipboardPermissions = await contents.executeJavaScript(
+    "Promise.all(['clipboard-write', 'clipboard-read'].map(async name => (await navigator.permissions.query({ name })).state))");
+  assert.deepEqual(clipboardPermissions, ['granted', 'denied']);
+  results.clipboardPermissions = { write: 'granted', read: 'denied' };
+  if (process.env.FIREBAND_CLIPBOARD_WRITE_SMOKE === '1') {
+    owner.show();
+    contents.focus();
+    assert.equal(await contents.executeJavaScript(
+      "navigator.clipboard.writeText('x').then(() => 'written', error => error.name + ': ' + error.message)", true), 'written');
+    const readResult = await contents.executeJavaScript(
+      "navigator.clipboard.readText().then(() => 'granted', error => error.name)", true);
+    assert.equal(readResult, 'NotAllowedError');
+    results.clipboardApi = { write: 'written', read: 'denied' };
+  }
   await contents.executeJavaScript('new Promise(resolve => { const frame=document.createElement("iframe"); frame.id="child"; frame.src="https://chat.fireband.app/frame-fixture"; frame.onload=resolve; document.body.appendChild(frame); })');
   await denied(contents, 'document.getElementById("child").contentWindow.navigator.mediaDevices.getUserMedia({audio:true})', 'sameOriginSubframe');
   other = new BrowserWindow({ show: false, webPreferences: { partition: 'permission-smoke', sandbox: true, contextIsolation: true, nodeIntegration: false } });

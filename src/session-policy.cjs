@@ -19,7 +19,7 @@ function installSessionPolicy(profile, getContents) {
   });
   profile.setPermissionCheckHandler((contents, permission, requestingOrigin, details) => {
     if (!trustedRequester(contents, details) || !isPalisadeUrl(requestingOrigin)) return false;
-    return permission === 'notifications' || (permission === 'media' && details.mediaType === 'audio');
+    return mayGrantPermission(permission, requestingOrigin, [details.mediaType]);
   });
   // Availability cannot authorize capture: generic display permission also admits
   // legacy requests that bypass the picker. Keep all paths closed until native

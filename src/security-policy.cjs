@@ -36,10 +36,10 @@ function normaliseExternalUrl(value) {
   return url.href;
 }
 
-/** No device classes except Palisade-origin microphone and notifications. */
+/** Trusted-origin notifications, sanitized clipboard writes and microphone audio only. */
 function mayGrantPermission(permission, requestingUrl, mediaTypes) {
   if (!isPalisadeUrl(requestingUrl)) return false;
-  if (permission === 'notifications') return true;
+  if (permission === 'notifications' || permission === 'clipboard-sanitized-write') return true;
   if (permission !== 'media') return false;
   return (
     Array.isArray(mediaTypes) &&

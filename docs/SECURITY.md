@@ -43,6 +43,8 @@ Verified release notes still render as bounded text. See
 
 The Electron renderer is sandboxed, runs without Node integration or a page-accessible preload bridge, and can navigate only within `https://chat.fireband.app`. External HTTPS links require confirmation before opening in the system browser. Non-HTTPS schemes, camera access, screen capture and privileged device APIs are blocked. Standard TLS validation remains enabled.
 
+Only the active main frame at `https://chat.fireband.app` can request notifications, microphone audio, or `clipboard-sanitized-write`. Sanitized clipboard writes let copy buttons use `navigator.clipboard.writeText()` for invite links, IDs, and other text. Clipboard reads are denied.
+
 The desktop client uses its own persistent browser partition. It does not use Windows DPAPI or the TPM to independently protect Matrix tokens or cryptographic material. Signing out or revoking a session remains essential after device loss.
 
 ## Update boundary

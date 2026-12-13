@@ -37,9 +37,13 @@ test('external links accept only credential-free HTTPS and are never Palisade it
   ]) assert.equal(normaliseExternalUrl(url), null, url.slice(0, 90));
 });
 
-test('only microphone audio and notifications are approved for Palisade origin', () => {
+test('only microphone audio, notifications and sanitized clipboard writes are approved for Fireband', () => {
   assert.equal(mayGrantPermission('media', PALISADE_URL, ['audio']), true);
   assert.equal(mayGrantPermission('notifications', PALISADE_URL), true);
+  assert.equal(mayGrantPermission('clipboard-sanitized-write', PALISADE_URL), true);
+  for (const url of ['https://fireband.app/', 'https://palisade.onyxops.org/', 'https://chat.fireband.app.evil.test/']) {
+    assert.equal(mayGrantPermission('clipboard-sanitized-write', url), false, url);
+  }
   assert.equal(mayGrantPermission('media', PALISADE_URL, ['video']), false);
   assert.equal(mayGrantPermission('media', PALISADE_URL, ['audio', 'video']), false);
   assert.equal(mayGrantPermission('media', PALISADE_URL), false);

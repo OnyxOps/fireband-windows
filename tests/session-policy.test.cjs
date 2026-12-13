@@ -26,9 +26,9 @@ function fixture() {
   };
 }
 
-test('permission checks and requests preserve trusted microphone and notification access only', () => {
+test('permission checks and requests allow only trusted microphone, notifications and sanitized clipboard writes', () => {
   const h = fixture();
-  for (const permission of ['media', 'notifications']) {
+  for (const permission of ['media', 'notifications', 'clipboard-sanitized-write']) {
     assert.equal(h.request(h.contents, permission, h.details), true);
     assert.equal(h.profile.check(h.contents, permission, PALISADE_URL, h.details), true);
   }
@@ -38,7 +38,7 @@ test('permission checks and requests preserve trusted microphone and notificatio
   for (const mediaTypes of [['video'], ['audio', 'video'], [], undefined]) {
     assert.equal(h.request(h.contents, 'media', { ...h.details, mediaTypes }), false);
   }
-  for (const permission of ['display-capture', 'camera', 'clipboard-read', 'clipboard-sanitized-write',
+  for (const permission of ['display-capture', 'camera', 'clipboard-read',
     'fileSystem', 'keyboardLock', 'pointerLock', 'captured-surface-control', 'window-management', 'hid', 'usb', 'serial', 'unknown']) {
     assert.equal(h.request(h.contents, permission, h.details), false, permission);
     assert.equal(h.profile.check(h.contents, permission, PALISADE_URL, h.details), false, permission);
@@ -48,19 +48,21 @@ test('permission checks and requests preserve trusted microphone and notificatio
 
 test('same-origin subframes, spoofed contents and missing or contradictory frame provenance fail closed', () => {
   const h = fixture();
-  for (const requester of [null, {}, { ...h.contents }]) {
-    assert.equal(h.request(requester, 'media', h.details), false);
-    assert.equal(h.profile.check(requester, 'media', PALISADE_URL, h.details), false);
-  }
-  for (const details of [undefined, {}, { ...h.details, isMainFrame: false },
-    { ...h.details, isMainFrame: 'true' }, { ...h.details, requestingUrl: 'https://evil.test/' },
-    { ...h.details, securityOrigin: 'https://evil.test/' }, { ...h.details, embeddingOrigin: 'https://evil.test/' }]) {
-    assert.equal(h.request(h.contents, 'media', details), false);
-    assert.equal(h.profile.check(h.contents, 'media', PALISADE_URL, details), false);
-  }
-  assert.equal(h.request(h.contents, 'media', { ...h.details, requestingUrl: undefined }), false);
-  for (const origin of ['', undefined, 'https://chat.fireband.app.evil.test', 'http://palisade.onyxops.org']) {
-    assert.equal(h.profile.check(h.contents, 'media', origin, h.details), false);
+  for (const permission of ['media', 'clipboard-sanitized-write']) {
+    for (const requester of [null, {}, { ...h.contents }]) {
+      assert.equal(h.request(requester, permission, h.details), false);
+      assert.equal(h.profile.check(requester, permission, PALISADE_URL, h.details), false);
+    }
+    for (const details of [undefined, {}, { ...h.details, isMainFrame: false },
+      { ...h.details, isMainFrame: 'true' }, { ...h.details, requestingUrl: 'https://evil.test/' },
+      { ...h.details, securityOrigin: 'https://evil.test/' }, { ...h.details, embeddingOrigin: 'https://evil.test/' }]) {
+      assert.equal(h.request(h.contents, permission, details), false);
+      assert.equal(h.profile.check(h.contents, permission, PALISADE_URL, details), false);
+    }
+    assert.equal(h.request(h.contents, permission, { ...h.details, requestingUrl: undefined }), false);
+    for (const origin of ['', undefined, 'https://chat.fireband.app.evil.test', 'http://palisade.onyxops.org']) {
+      assert.equal(h.profile.check(h.contents, permission, origin, h.details), false);
+    }
   }
 });
 
