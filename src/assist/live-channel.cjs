@@ -59,7 +59,10 @@ async function openLiveChannel({ binary, manifestFile, lifecycle, probe = false,
       child.stdin.destroy();
       return;
     }
-    void send({ type: 'shutdown' }, 0, true).catch(() => {});
+    void send({ type: 'shutdown' }, 0, true).catch(() => {
+      // If the reserved write cannot be queued, EOF still revokes native authority.
+      if (!closed) child.stdin.destroy();
+    });
   }
   function poison() {
     failed = true;

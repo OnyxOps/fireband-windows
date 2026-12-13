@@ -9,6 +9,7 @@
       "category": "fixed",
       "items": [
         "Remove the extra confirmation after choosing to restart and update.",
+        "Let Fireband quit if Assist cleanup or profile saving stalls.",
         "Remove the floating Assist window while keeping the tray stop action and emergency shortcut.",
         "Rename the Windows setup engine to Fireband-Setup."
       ]

@@ -68,6 +68,31 @@ function createAssistLifecycle() {
   return Object.freeze({ hold, quiesce, signal: abort.signal,
     accepting: () => state === 'open', status: () => ({ state, holders: holders.size }) });
 }
+// Ordinary quit can fall back to the native monitor's parent-exit watchdog.
+// An in-app installer handoff still requires positive cleanup and storage results.
+function createExitPreparation({ lifecycle, flushProfile, onFailure = () => {}, timeoutMs = 5000 }) {
+  function bounded(work, code) {
+    let timer;
+    const timeout = new Promise((_resolve, reject) => {
+      timer = setTimeout(() => reject(Object.assign(Error(code), { code })), timeoutMs);
+    });
+    return Promise.race([Promise.resolve().then(work), timeout]).finally(() => clearTimeout(timer));
+  }
+  return async reason => {
+    try {
+      await bounded(() => lifecycle.quiesce(reason), 'assist-cleanup-timeout');
+    } catch (error) {
+      onFailure('ASSIST_EXIT_CLEANUP_FAILED');
+      if (reason !== 'quit') throw error;
+    }
+    try {
+      await bounded(flushProfile, 'profile-flush-timeout');
+    } catch (error) {
+      onFailure('PROFILE_EXIT_SAVE_FAILED');
+      if (reason !== 'quit') throw error;
+    }
+  };
+}
 // Electron's event is synchronous; the second quit is allowed only after the
 // shared preparation barrier and its final profile-storage work complete.
 function installQuitBarrier(app, { prepare, onApproved = () => {}, onBlocked = () => {}, onWaiting = () => {}, noticeAfterMs = 2000 } = {}) {
@@ -101,4 +126,4 @@ function installQuitBarrier(app, { prepare, onApproved = () => {}, onBlocked = (
     }).finally(() => { clearTimeout(notice); if (pending === attempt) pending = null; settle(); });
   });
 }
-module.exports = { createAssistLifecycle, installQuitBarrier };
+module.exports = { createAssistLifecycle, createExitPreparation, installQuitBarrier };

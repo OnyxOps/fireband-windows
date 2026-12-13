@@ -18,7 +18,7 @@ const { captureEnabled, nativeEndpointEnabled, nativeCapture, qualification } = 
 const { installNativeBridge } = require('./assist/native-bridge.cjs');
 const { createNativeRuntime } = require('./assist/native-runtime.cjs');
 const { packagedGuardianPaths } = require('./assist/guardian.cjs');
-const { createAssistLifecycle, installQuitBarrier } = require('./assist/lifecycle.cjs');
+const { createAssistLifecycle, createExitPreparation, installQuitBarrier } = require('./assist/lifecycle.cjs');
 const { installChatNotifications } = require('./chat-notifications.cjs');
 const { createDesktopWindow } = require('./desktop-window.cjs');
 const { createStore: createDiagnosticsStore } = require('./diagnostics/store.cjs');
@@ -67,14 +67,16 @@ assistLifecycle.hold({
   revoke: () => { assistCapture?.stop(); },
   wait: async () => { if (assistCapture?.busy()) throw Error('Capture cleanup incomplete'); },
 });
-async function prepareForExit(reason) {
-  await assistLifecycle.quiesce(reason);
-  if (app.isReady()) {
+const prepareForExit = createExitPreparation({
+  lifecycle: assistLifecycle,
+  flushProfile: async () => {
+    if (!app.isReady()) return;
     const profile = session.fromPartition(PARTITION);
     profile.flushStorageData();
     await profile.cookies.flushStore();
-  }
-}
+  },
+  onFailure: code => { console.warn('Fireband exit:', code); },
+});
 
 if (qualification) app.setPath('userData', path.join(app.getPath('appData'), 'Palisade-Assist-Qualification-' + qualification.namespace));
 app.setName(qualification ? 'Palisade Assist Qualification' : 'Fireband');

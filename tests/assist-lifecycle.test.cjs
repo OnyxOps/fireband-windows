@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
-const { createAssistLifecycle, installQuitBarrier } = require('../src/assist/lifecycle.cjs');
+const { createAssistLifecycle, createExitPreparation, installQuitBarrier } = require('../src/assist/lifecycle.cjs');
 const flush = () => new Promise(resolve => setImmediate(resolve));
 function deferred() { let resolve, reject; const promise = new Promise((done, fail) => { resolve = done; reject = fail; }); return { promise, resolve, reject }; }
 test('quiescence revokes every holder synchronously, refuses new work and retains all cleanup', async () => {
@@ -101,4 +101,33 @@ test('pending cleanup reports progress once, retains the barrier and clears the 
   installQuitBarrier(quick.app, { prepare: async () => {}, onWaiting: () => { lateNotices++; }, noticeAfterMs: 5 });
   quick.app.quit(); await flush(); await new Promise(resolve => setTimeout(resolve, 10));
   assert.equal(quick.exits(), 1); assert.equal(lateNotices, 0);
+});
+
+test('ordinary quit saves the profile and closes after a terminal Assist cleanup failure', async () => {
+  const h = appHarness(), life = createAssistLifecycle(), steps = [];
+  life.hold({ revoke() { steps.push('revoke'); }, wait: async () => { throw Error('native channel closed'); } });
+  installQuitBarrier(h.app, { prepare: createExitPreparation({ lifecycle: life,
+    flushProfile: async () => { steps.push('save'); }, onFailure: code => { steps.push(code); } }) });
+  h.app.quit();
+  await flush();
+  assert.equal(h.exits(), 1);
+  assert.deepEqual(steps, ['revoke', 'ASSIST_EXIT_CLEANUP_FAILED', 'save']);
+  assert.equal(life.accepting(), false);
+});
+
+test('a hung cleanup or profile save cannot trap Quit or authorize an automatic installer handoff', async () => {
+  for (const phase of ['cleanup', 'profile']) {
+    const h = appHarness(), finished = deferred(), lifecycle = createAssistLifecycle(), failures = [];
+    if (phase === 'cleanup') lifecycle.hold({ revoke() {}, wait: () => finished.promise });
+    const prepare = createExitPreparation({ lifecycle, timeoutMs: 10, onFailure: code => { failures.push(code); },
+      flushProfile: () => phase === 'profile' ? finished.promise : Promise.resolve() });
+    const expected = phase === 'cleanup' ? 'ASSIST_EXIT_CLEANUP_FAILED' : 'PROFILE_EXIT_SAVE_FAILED';
+    await assert.rejects(prepare('update'), { code: phase === 'cleanup' ? 'assist-cleanup-timeout' : 'profile-flush-timeout' });
+    installQuitBarrier(h.app, { prepare });
+    const exited = new Promise(resolve => h.app.once('will-quit', resolve));
+    h.app.quit();
+    await exited;
+    assert.deepEqual(failures, [expected, expected]);
+    finished.resolve();
+  }
 });
