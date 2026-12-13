@@ -141,8 +141,6 @@ pub struct StreamRuntime {
     /// v4 negotiated in a qualified feature build. Shared mode itself is
     /// enabled only by the host's choice in each input consent.
     shared_offered: bool,
-    /// Helper named in the indicator while the host's shared choice applies.
-    shared_helper: Option<String>,
     executor_stops: Arc<Mutex<Vec<Arc<StopEvent>>>>,
     image: Option<clipboard_image::Incoming>,
     image_reply: Option<clipboard_image::Reply>,
@@ -805,7 +803,6 @@ impl StreamRuntime {
             ready: input_worker.ready,
             worker_binding,
             shared_offered: false,
-            shared_helper: None,
             executor_stops,
             files,
             lease_cancel,
@@ -826,21 +823,12 @@ impl StreamRuntime {
     pub(crate) fn set_shared_control(&mut self, offered: bool) {
         self.shared_offered = offered && cfg!(feature = "native-shared-control");
         self.worker_binding.shared.store(false, Ordering::SeqCst);
-        self.shared_helper = None;
     }
     /// Applies the host's answer from an input consent. A terminal answer, or a
     /// session that never offered shared control, always yields terminal mode.
-    fn apply_shared_choice(&mut self, chose_shared: bool, helper: &str) {
+    fn apply_shared_choice(&mut self, chose_shared: bool) {
         let shared = self.shared_offered && chose_shared;
         self.worker_binding.shared.store(shared, Ordering::SeqCst);
-        self.shared_helper = shared.then(|| helper.to_owned());
-        if shared {
-            super::lifecycle::indicate_shared_control(
-                helper,
-                &self.worker_binding.shared,
-                &self.input_stop,
-            );
-        }
     }
     pub(crate) fn source_confirmed(&self) -> Result<bool, &'static str> {
         if self.ended() {
@@ -983,17 +971,6 @@ impl StreamRuntime {
         self.worker = worker.worker;
         self.executor_stop = Some(event);
         self.generation = generation;
-        // The indicator follows the new generation's stop flag while the
-        // host's shared choice still applies.
-        if let Some(helper) = &self.shared_helper
-            && self.worker_binding.shared.load(Ordering::SeqCst)
-        {
-            super::lifecycle::indicate_shared_control(
-                helper,
-                &self.worker_binding.shared,
-                &self.input_stop,
-            );
-        }
         if self.stop.is_stopped() {
             self.revoker().suspend_input();
             return Err("revoked");
@@ -1157,7 +1134,7 @@ impl StreamRuntime {
                 // the mode for the next input generation, and terminal wins
                 // whenever the host did not explicitly choose shared control.
                 if input {
-                    self.apply_shared_choice(chose_shared, &grant.helper_account);
+                    self.apply_shared_choice(chose_shared);
                 }
                 acknowledgement
             }

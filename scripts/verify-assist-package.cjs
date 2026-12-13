@@ -44,7 +44,7 @@ async function verifyAssistPackage(resources = path.resolve('out/win-unpacked/re
     if (probe.error || probe.status !== 0 || !verifiedCleanupReport(probe.stdout)) throw Error('Packaged native cleanup probe failed');
     const main = extractFile(archive, path.normalize('src/main.cjs')).toString('utf8');
     const policy = extractFile(archive, path.normalize('src/assist/build-policy.cjs')).toString('utf8');
-    if (entries.includes('/src/assist/qualification.json') || !/nativeEndpointEnabled: qualification !== null/.test(policy) || !/captureEnabled: false/.test(policy) ||
+    if (entries.includes('/src/assist/qualification.json') || !/nativeEndpointEnabled: true/.test(policy) || !/productionAssist: qualification === null/.test(policy) || !/captureEnabled: false/.test(policy) ||
         !/if \(nativeEndpointEnabled && app\.isPackaged && startupVerified\)/.test(main)) throw new Error('Unqualified native helper must not start in production');
   } finally { await fs.rm(temporary, { recursive: true, force: true }); }
 }

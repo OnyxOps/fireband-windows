@@ -98,7 +98,7 @@ pub struct Prompt {
 /// Text of the shared-control choice shown after the host allows input.
 pub(crate) fn shared_choice_text(helper_account: &str, helper_device: &str) -> String {
     format!(
-        "How should {helper_account} (device {helper_device}) control this PC?\r\n\r\nShared control: you and the helper can both use the mouse and keyboard. Your own input never ends the helper's control; while you are using them, the helper's input waits.\r\n\r\nOnly the helper: control ends as soon as you touch your mouse or keyboard (the default).\r\n\r\nIn both modes, Stop Assist or Ctrl+Alt+Shift+F10 ends control, and the lock screen or a UAC prompt ends input."
+        "How should {helper_account} (device {helper_device}) control this PC?\r\n\r\nShared control: you and the helper can both use the mouse and keyboard. Your own input never ends the helper's control; while you are using them, the helper's input waits.\r\n\r\nOnly the helper: control ends as soon as you touch your mouse or keyboard (the default).\r\n\r\nIn both modes, Stop Assist in the Fireband tray or Ctrl+Alt+Shift+F10 ends control, and the lock screen or a UAC prompt ends input."
     )
 }
 pub(crate) const SHARED_CHOICE_ALLOW: &str = "Let us both use the mouse and keyboard";
@@ -202,7 +202,7 @@ impl Prompt {
             "Only this separately approved clipboard/file direction. Files require local selection or acceptance. Clipboard text may contain sensitive information.".into()
         };
         let text = format!(
-            "{}\r\nDevice: {}\r\n\r\nRequests: {}\r\nScope: {}\r\nEnds: {}\r\n\r\nPermission applies only to this session and ends with the stream. Clipboard and file directions require separate approval.\r\nStop Assist or Ctrl+Alt+Shift+F10 ends control.",
+            "{}\r\nDevice: {}\r\n\r\nRequests: {}\r\nScope: {}\r\nEnds: {}\r\n\r\nPermission applies only to this session and ends with the stream. Clipboard and file directions require separate approval.\r\nStop Assist in the Fireband tray or Ctrl+Alt+Shift+F10 ends control.",
             grant.helper_account,
             grant.helper_device,
             permission,
@@ -1004,7 +1004,7 @@ mod tests {
         assert!(text.contains("Shared control"));
         assert!(text.contains("Only the helper"));
         assert!(text.contains("(the default)"));
-        assert!(text.contains("Stop Assist or Ctrl+Alt+Shift+F10"));
+        assert!(text.contains("Stop Assist in the Fireband tray or Ctrl+Alt+Shift+F10"));
         assert!(text.contains("UAC"));
         assert_eq!(
             SHARED_CHOICE_ALLOW,

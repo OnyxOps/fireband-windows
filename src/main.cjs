@@ -500,7 +500,7 @@ function updateTrayMenu() {
       ...(nativeEndpointEnabled ? [{ label: nativeAssistStatus, enabled: false },
         { label: 'Stop sharing', enabled: nativeAssistRuntime?.captureActive() === true,
           click: () => { void nativeAssistRuntime?.stopCapture().catch(() => {}); } },
-        { label: 'Stop assistance', click: () => { void nativeAssistRuntime?.stopAll().catch(() => {}); } }] : []),
+        { label: 'Stop Assist', click: () => { void nativeAssistRuntime?.stopAll().catch(() => {}); } }] : []),
       ...(assistCapture?.busy() === true ? [{ label: 'Stop screen sharing and reload Fireband', click: () => assistCapture?.stop() }] : []),
       { type: 'separator' },
       ...(['available', 'staged', 'downloading', 'verifying', 'failed', 'awaiting-safe-restart', 'deferred', 'installing'].includes(updaterController?.notesState?.().updatePhase)

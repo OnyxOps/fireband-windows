@@ -72,7 +72,7 @@ async function main() {
   if (!artifact) throw Error('Native visibility fixture missing');
   const visibility = spawnSync(
     artifact.executable,
-    ['--exact', 'windows::lifecycle::tests::hidden_startup_cannot_hide_required_owned_controls'],
+    ['--exact', 'windows::lifecycle::tests::stop_listener_stays_hidden_without_disabling_stop'],
     {
       cwd: root,
       windowsHide: true,
@@ -83,7 +83,7 @@ async function main() {
     },
   );
   if (visibility.error || visibility.status !== 0)
-    throw Error('Hidden-startup native control visibility failed');
+    throw Error('Hidden Assist stop listener check failed');
 }
 main().catch((error) => {
   console.error(error.message);
