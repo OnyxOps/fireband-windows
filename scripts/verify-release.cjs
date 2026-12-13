@@ -20,6 +20,10 @@ async function main() {
       readFileSync(path.join(directory, 'SHA256SUMS'), 'utf8') !== `${modern.sha256}  ${modern.filename}\n`) {
     throw new Error('Release artifacts failed verification.');
   }
+  if (modern.version === '0.3.9' &&
+      !await verifyDownloadedFile(path.join(directory, 'Fireband-Setup-0.3.9-x64.exe'), current)) {
+    throw new Error('Fireband setup must match the signed compatibility installer.');
+  }
   if (process.argv.includes('--require-manager')) {
     const { MANAGER_METADATA, verifyManagerUpdate } = require('../manager/src/updates/manager-manifest.cjs');
     const pinned = require('../assets/manager-release.json');

@@ -5,7 +5,7 @@
     {
       "path": "src/updates/release.cjs",
       "baseSha256": "e8408f040cb5e489ca592ed8920bd77f18c4ecc20935ef08d7e0b68dc4639bf3",
-      "sha256": "4a865428924adf510d47f382fc900caddd9860c026dae9f1ec94d8e87ea477f1"
+      "sha256": "d9bc60c60a0dfc67dedeb8a55a94e82bffbe3b9621b24923a37a0febb0c496c0"
     },
     {
       "path": "src/updates/key-trust.cjs",

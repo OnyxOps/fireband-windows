@@ -7,7 +7,7 @@ const os = require('node:os');
 const { generateKeyPairSync } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
-async function fixture(run) {
+async function fixture(run, { version = '0.2.2', brand = 'Palisade' } = {}) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'palisade-signing-test-'));
   const secrets = await fs.mkdtemp(path.join(os.tmpdir(), 'palisade-test-keys-'));
   try {
@@ -19,15 +19,15 @@ async function fixture(run) {
       'src/updates/key-trust.cjs', 'src/updates/release.cjs']) {
       await fs.copyFile(path.join(__dirname, '..', file), path.join(directory, file));
     }
-    await fs.writeFile(path.join(directory, 'package.json'), JSON.stringify({ version: '0.2.2' }));
-    await fs.writeFile(path.join(directory, 'release-notes/0.2.2.json'), JSON.stringify({ schema: 1, version: '0.2.2',
+    await fs.writeFile(path.join(directory, 'package.json'), JSON.stringify({ version }));
+    await fs.writeFile(path.join(directory, `release-notes/${version}.json`), JSON.stringify({ schema: 1, version,
       locale: 'en', title: '', summary: 'Disposable release fixture.', sections: [], compatibility: [] }));
     const root = generateKeyPairSync('ed25519');
     const rootFile = path.join(secrets, 'original.pem');
     await fs.writeFile(rootFile, root.privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600 });
     await fs.writeFile(path.join(directory, 'assets/update-public-key.pem'), root.publicKey.export({ type: 'spki', format: 'pem' }));
     await fs.writeFile(path.join(directory, 'assets/update-key-transitions.json'), '[]');
-    const installer = path.join(directory, 'out/Palisade-Setup-0.2.2-x64.exe');
+    const installer = path.join(directory, `out/${brand}-Setup-${version}-x64.exe`);
     await fs.writeFile(installer, 'fixture installer');
     const invoke = (script, args = [], primary = rootFile, legacy = '') => spawnSync(process.execPath,
       [path.join(directory, 'scripts', script), ...args], { cwd: directory, encoding: 'utf8',
@@ -92,4 +92,18 @@ test('rotation CLI requires predecessor authorization and retains original-key m
     await fs.writeFile(path.join(directory, 'out/release-v3.json'), JSON.stringify(envelope));
     assert.notEqual(invoke('verify-release.cjs', ['out']).status, 0);
   });
+});
+
+test('the rename bridge keeps the old signed filename and verifies both identical setup assets', async () => {
+  await fixture(async ({ directory, installer, invoke }) => {
+    const signed = invoke('sign-release.cjs', [installer, 'out']);
+    assert.equal(signed.status, 0, signed.stderr);
+    const out = path.join(directory, 'out');
+    const envelope = JSON.parse(await fs.readFile(path.join(out, 'release-v3.json')));
+    assert.equal(envelope.payload.filename, 'Palisade-Setup-0.3.9-x64.exe');
+    assert.deepEqual(await fs.readFile(path.join(out, envelope.payload.filename)), await fs.readFile(installer));
+    assert.equal(invoke('verify-release.cjs', ['out']).status, 0);
+    await fs.appendFile(installer, 'tampering');
+    assert.notEqual(invoke('verify-release.cjs', ['out']).status, 0);
+  }, { version: '0.3.9', brand: 'Fireband' });
 });

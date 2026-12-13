@@ -269,12 +269,14 @@ test('background stage and explicit safe restart use the native helper and never
   assert.equal(h.journal.get().stage.phase, 'handoff');
   assert.equal(h.quit(), 1);
   assert.equal(h.calls.some(call => call[0] === 'spawn'), false);
+  assert.deepEqual(h.prompts, []);
+  assert.equal(await h.controller.onQuit(), true);
+  assert.equal(h.activity.filter(step => step === 'quiesce').length, 1);
 });
 
-test('changed signed release, denied restart and failed cleanup never start the helper', async () => {
-  for (const mode of ['changed', 'denied', 'cleanup']) {
-    const h = await nativeHarness({ response: mode === 'denied' ? 1 : 0,
-      beforeManager: async () => { if (mode === 'cleanup') throw Error('Retained child'); } });
+test('changed signed release and failed cleanup never start the helper', async () => {
+  for (const mode of ['changed', 'cleanup']) {
+    const h = await nativeHarness({ beforeManager: async () => { if (mode === 'cleanup') throw Error('Retained child'); } });
     await h.controller.check(); await h.settle();
     if (mode === 'changed') h.setRelease(releaseFixture('0.2.5').manifest);
     assert.equal(await h.controller.restart(), false, mode);

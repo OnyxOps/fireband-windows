@@ -6,9 +6,9 @@ const { fingerprint, transitionBytes } = require('../../../src/updates/key-trust
 const { UUID } = require('builder-util-runtime');
 const root = generateKeyPairSync('ed25519'), successor = generateKeyPairSync('ed25519');
 const payload = normalisePayload({ schema: 3, channel: 'stable', version: '0.3.4',
-  filename: 'Palisade-Setup-0.3.4-x64.exe', size: 1, publishedAt: '2026-11-10T00:00:00.000Z',
+  filename: 'Fireband-Setup-0.3.4-x64.exe', size: 1, publishedAt: '2026-11-10T00:00:00.000Z',
   sha256: createHash('sha256').update('x').digest('hex'), sha512: createHash('sha512').update('x').digest('base64'),
-  downloadUrl: releaseAssetUrl('0.3.4', 'Palisade-Setup-0.3.4-x64.exe') });
+  downloadUrl: releaseAssetUrl('0.3.4', 'Fireband-Setup-0.3.4-x64.exe') });
 const transition = { schema: 1, from: fingerprint(root.publicKey),
   toPublicKey: successor.publicKey.export({ type: 'spki', format: 'pem' }), minVersion: '0.3.4' };
 const history = [{ payload: transition, signature: sign(null, transitionBytes(transition), root.privateKey).toString('base64') }];

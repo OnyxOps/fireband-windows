@@ -70,8 +70,8 @@ function normalisePayload(source) {
     throw new Error('Installer SHA-256 is invalid.');
   }
   parseVersion(source.version);
-  const filename = `Palisade-Setup-${source.version}-x64.exe`;
-  if (source.filename !== filename) throw new Error('Installer filename must match the release version.');
+  const { filename } = source;
+  if (!setupFilenames(source.version).includes(filename)) throw new Error('Installer filename must match the release version.');
   const downloadUrl = releaseAssetUrl(source.version, filename);
   if (source.schema === 3 && source.downloadUrl !== downloadUrl) throw new Error('Invalid signed download location.');
   if (!Number.isSafeInteger(source.size) || source.size <= 0 || source.size > MAX_INSTALLER_BYTES) {
@@ -152,9 +152,13 @@ async function readJsonFileLimited(filename, maximum) {
   } finally { await file.close(); }
 }
 
+function setupFilenames(version) {
+  return [`Fireband-Setup-${version}-x64.exe`, `Palisade-Setup-${version}-x64.exe`];
+}
+
 function releaseAssetUrl(version, filename) {
   parseVersion(version);
-  if (!['release.json', 'release-v2.json', 'release-v3.json', 'release-notes-v1.json', `Palisade-Setup-${version}-x64.exe`].includes(filename)) {
+  if (!['release.json', 'release-v2.json', 'release-v3.json', 'release-notes-v1.json', ...setupFilenames(version)].includes(filename)) {
     throw new Error('Unrecognized release asset.');
   }
   return `${RELEASE_BASE}v${version}/${filename}`;
@@ -205,7 +209,7 @@ async function findLatestRelease(fetchFn = fetch, details = false) {
     throw new Error('Release assets missing.');
   }
   const names = info.assets.map((asset) => asset.name);
-  if (!names.includes('release.json') || !names.includes(`Palisade-Setup-${version}-x64.exe`)) {
+  if (!names.includes('release.json') || !setupFilenames(version).some(filename => names.includes(filename))) {
     throw new Error('Required release assets missing.');
   }
   return details ? { version, notes: typeof info.body === 'string' ? info.body.slice(0, 8000) : '' } : version;

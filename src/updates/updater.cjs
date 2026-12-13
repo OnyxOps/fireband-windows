@@ -194,7 +194,7 @@ function createUpdateController(getWindow, onStatus = () => {}, {
     if (startup && result && preferences().autoCheck && preferences().autoDownload && !paused() && canInstallOnQuit()) {
       if (shouldDownload) await downloadUpdate();
       if (verified && preferences().autoCheck && preferences().autoDownload && !paused() && canInstallOnQuit()) {
-        await restart({ startup: true });
+        await restart();
       }
     } else if (shouldDownload) void downloadUpdate();
     return result;
@@ -237,19 +237,12 @@ function createUpdateController(getWindow, onStatus = () => {}, {
     });
   }
 
-  async function restart({ onQuit = false, startup = false } = {}) {
+  async function restart({ onQuit = false } = {}) {
     if (!native || !verified || active() || stopped) return false;
     const result = await perform('restart', async signal => {
       const stage = journal.get().stage;
       if (!stage || !matches(verified, stage)) return false;
       try {
-        if (!onQuit && !startup) {
-          const answer = await notify({ type: 'question', title: 'Restart Fireband?',
-            message: 'Restart to install Fireband ' + stage.version + '?',
-            detail: 'Save your work and finish calls and assistance before restarting.',
-            buttons: ['Restart and update', 'Later'], defaultId: 1, cancelId: 1 });
-          if (answer.response !== 0 || signal.aborted) return false;
-        }
         publish('verifying', 'rechecking the signed release…');
         const fresh = await lookup(signal);
         if (!fresh || releaseDigest(fresh) !== stage.releaseSha256) {
@@ -262,13 +255,13 @@ function createUpdateController(getWindow, onStatus = () => {}, {
         const receipt = await native.inspect(stage.id, { signal });
         if (!matches(receipt, stage)) throw Error('Stage verification failed.');
         signal.throwIfAborted();
-        publish('awaiting-safe-restart', 'waiting for assistance cleanup and profile saving…');
+        publish('awaiting-safe-restart', 'preparing to restart…');
         try {
           const preparation = beforeManager('update');
           if (!preparation || typeof preparation.then !== 'function' || await preparation !== undefined)
             throw Error('Exit preparation incomplete.');
         } catch {
-          publish('deferred', 'restart postponed until assistance cleanup finishes.');
+          publish('deferred', 'restart postponed because Fireband could not finish preparing to exit.');
           return false;
         }
         signal.throwIfAborted();
@@ -366,12 +359,11 @@ function createUpdateController(getWindow, onStatus = () => {}, {
     } finally { managerBusy = false; }
   }
   async function onQuit() {
-    if (operation?.kind === 'restart') {
-      await operation.result;
-      return;
-    }
+    if (handoffAcknowledged) return true;
+    if (operation?.kind === 'restart') return operation.result;
     if (native && verified && !active() && !paused() && preferences().installOnQuit && canInstallOnQuit())
-      await restart({ onQuit: true });
+      return restart({ onQuit: true });
+    return false;
   }
   function resume() {
     if (preferences().autoCheck && !paused() && (lastAttempt === null || now() - lastAttempt >= CHECK_INTERVAL)) void check();

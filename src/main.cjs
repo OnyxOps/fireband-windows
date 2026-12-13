@@ -112,15 +112,13 @@ if (!app.requestSingleInstanceLock()) {
 
   installQuitBarrier(app, {
     prepare: async reason => {
-      await updaterController?.onQuit();
-      await prepareForExit(reason);
+      if (!await updaterController?.onQuit()) await prepareForExit(reason);
     },
     onApproved: () => { exitWaiting = false; quitting = true; },
     onWaiting: () => {
       exitWaiting = true;
-      tray?.setToolTip('Fireband: stopping assistance before exit');
+      tray?.setToolTip('Fireband: preparing to exit');
       updateTrayMenu(); createApplicationMenu();
-      void notifyDesktop('Fireband is staying open while assistance and file transfers finish stopping. It will exit when cleanup completes.');
     },
     onBlocked: () => {
       exitWaiting = false; quitting = false;
@@ -128,7 +126,7 @@ if (!app.requestSingleInstanceLock()) {
       updateTrayMenu(); createApplicationMenu();
       return dialog.showMessageBox({ type: 'warning', title: 'Fireband is still open',
         message: 'Fireband could not safely finish preparing to exit.',
-        detail: 'Assistance cleanup or profile saving has not finished. Keep Fireband open, then try Quit again.',
+        detail: 'Fireband could not finish saving its session. Try Quit again.',
         buttons: ['Keep open'], noLink: true });
     },
   });
@@ -498,7 +496,7 @@ function updateTrayMenu() {
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: 'Open Fireband', click: openWindow },
-      ...(exitWaiting ? [{ label: 'Quit pending: stopping assistance', enabled: false }] : []),
+      ...(exitWaiting ? [{ label: 'Quit pending', enabled: false }] : []),
       ...(nativeEndpointEnabled ? [{ label: nativeAssistStatus, enabled: false },
         { label: 'Stop sharing', enabled: nativeAssistRuntime?.captureActive() === true,
           click: () => { void nativeAssistRuntime?.stopCapture().catch(() => {}); } },
@@ -533,7 +531,7 @@ function createApplicationMenu() {
           { label: 'Check for updates', click: () => { openUpdateSettings(); void updaterController?.check(true); } },
           { label: 'About Fireband', click: () => openDeviceSettings('about') },
           { type: 'separator' },
-          { label: exitWaiting ? 'Quit pending: stopping assistance' : 'Quit Fireband', accelerator: 'CmdOrCtrl+Q', click: () => app.quit() },
+          { label: exitWaiting ? 'Quit pending' : 'Quit Fireband', accelerator: 'CmdOrCtrl+Q', click: () => app.quit() },
         ],
       },
       {

@@ -81,7 +81,7 @@ jobs:
       - name: Record exact Windows candidate hashes
         run: |
           $app = Get-Content package.json -Raw | ConvertFrom-Json
-          $installer = "out/Palisade-Setup-$($app.version)-x64.exe"
+          $installer = "out/Fireband-Setup-$($app.version)-x64.exe"
           $resources = 'out/win-unpacked/resources'
           $digest = { param($file) (Get-FileHash -LiteralPath $file -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant() }
           $report = [ordered]@{
@@ -102,7 +102,7 @@ jobs:
         with:
           name: fireband-windows-${{ github.sha }}
           path: |
-            out/Palisade-Setup-*.exe
+            out/Fireband-Setup-*.exe
             out/settings-ux/*.png
             out/settings-ux-result.json
             out/assist-candidate-sha256.json

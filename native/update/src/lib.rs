@@ -254,10 +254,11 @@ fn timestamp(value: &str) -> bool {
 
 fn validate(payload: &Payload) -> Result<()> {
     stable_version(&payload.version)?;
-    let filename = format!("Palisade-Setup-{}-x64.exe", payload.version);
+    let filename = &payload.filename;
     if payload.schema != 3
         || payload.channel != "stable"
-        || payload.filename != filename
+        || (filename != &format!("Fireband-Setup-{}-x64.exe", payload.version)
+            && filename != &format!("Palisade-Setup-{}-x64.exe", payload.version))
         || payload.size == 0
         || payload.size > 1024 * 1024 * 1024
         || !hex(&payload.sha256, 64)
