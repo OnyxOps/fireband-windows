@@ -5,8 +5,8 @@ const fixture = { origin: 'https://assist-fixture.example:8443', issuerFingerpri
 test('qualification build requires an explicit fixed disposable origin, issuer pin and isolated namespace', () => {
   assert.equal(qualification, null);
   assert.deepEqual(validateQualification(fixture), fixture);
-  for (const invalid of [null, { ...fixture, approved: true }, { ...fixture, origin: 'https://fireband.app' },
-    { ...fixture, origin: 'https://fireband.app.' }, { ...fixture, origin: 'https://fixture.example:0' },
+  for (const invalid of [null, { ...fixture, approved: true }, { ...fixture, origin: 'https://chat.fireband.app' },
+    { ...fixture, origin: 'https://chat.fireband.app.' }, { ...fixture, origin: 'https://fixture.example:0' },
     { ...fixture, origin: 'http://localhost:5173' }, { ...fixture, origin: 'https://user:pass@fixture.example' },
     { ...fixture, origin: 'https://fixture.example/path' }, { ...fixture, issuerFingerprint: 'unverified' },
     { ...fixture, namespace: '../Palisade' }]) assert.throws(() => validateQualification(invalid));
@@ -19,7 +19,7 @@ test('qualified renderer trusts only the embedded test origin and still denies d
   const policy = module.exports;
   assert.equal(policy.PALISADE_URL, fixture.origin + '/');
   assert.equal(policy.isPalisadeUrl(fixture.origin + '/assist'), true);
-  assert.equal(policy.isPalisadeUrl('https://fireband.app/'), false);
+  assert.equal(policy.isPalisadeUrl('https://chat.fireband.app/'), false);
   assert.equal(policy.isPalisadeUrl('https://assist-fixture.example:8443.evil/'), false);
   assert.equal(policy.mayGrantPermission('display-capture', fixture.origin), false);
   assert.equal(policy.mayGrantPermission('media', fixture.origin, ['video']), false);

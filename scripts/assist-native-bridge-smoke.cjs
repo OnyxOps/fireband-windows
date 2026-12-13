@@ -92,7 +92,7 @@ app
         stops++;
       },
     });
-    await contents.loadURL("https://fireband.app/native-fixture");
+    await contents.loadURL("https://chat.fireband.app/native-fixture");
     phase = "surface and frame boundaries";
     assert.equal(
       await contents.executeJavaScript(
@@ -121,7 +121,7 @@ app
     }
     await hello();
     await contents.executeJavaScript(
-      'new Promise(resolve=>{const frame=document.createElement("iframe");frame.id="child";frame.src="https://fireband.app/frame";frame.onload=resolve;document.body.append(frame)})',
+      'new Promise(resolve=>{const frame=document.createElement("iframe");frame.id="child";frame.src="https://chat.fireband.app/frame";frame.onload=resolve;document.body.append(frame)})',
     );
     assert.equal(
       await contents.executeJavaScript(

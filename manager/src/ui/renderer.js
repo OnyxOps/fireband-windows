@@ -39,6 +39,7 @@ function render(s) {
   text('path', s.installPath || 'Detecting…'); text('message', s.message); text('service', s.service);
   text('footer-status', s.busy ? 'Operation in progress' : 'Ready');
   const primary = $('primary');
+  $('migration-notice').hidden = !(s.available && s.replacesLegacy);
   primary.dataset.command = s.available ? 'install' : 'check';
   primary.textContent = s.available && s.replacesLegacy ? 'Replace Palisade with Fireband' : !s.available ? 'Check for updates' : !installed && !incomplete ? 'Install Fireband' : s.current?.version === s.available.version ? 'Repair Fireband' : 'Update Fireband';
   $('launch').hidden = !installed; $('check').hidden = !s.available;

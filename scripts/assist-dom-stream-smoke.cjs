@@ -39,7 +39,7 @@ app
         resolve();
       }),
     );
-    await window.loadURL('https://fireband.app/synthetic-stream');
+    await window.loadURL('https://chat.fireband.app/synthetic-stream');
     await ready;
     const value = await window.webContents.executeJavaScript(
       `(()=>{const stream=document.getElementById('owned-synthetic-stream').srcObject;return {stream:stream instanceof MediaStream,tracks:stream.getVideoTracks().length,state:stream.getTracks()[0].readyState,node:typeof require,ipc:typeof ipcRenderer}})()`,

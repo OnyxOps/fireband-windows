@@ -59,7 +59,7 @@ test('same-origin subframes, spoofed contents and missing or contradictory frame
     assert.equal(h.profile.check(h.contents, 'media', PALISADE_URL, details), false);
   }
   assert.equal(h.request(h.contents, 'media', { ...h.details, requestingUrl: undefined }), false);
-  for (const origin of ['', undefined, 'https://fireband.app.evil.test', 'http://palisade.onyxops.org']) {
+  for (const origin of ['', undefined, 'https://chat.fireband.app.evil.test', 'http://palisade.onyxops.org']) {
     assert.equal(h.profile.check(h.contents, 'media', origin, h.details), false);
   }
 });

@@ -19,7 +19,7 @@ app.whenReady().then(async () => {
   profile.protocol.handle('https', () => new Response('<!doctype html><title>Assist fixture</title><body style="background:#3574af;color:white">Palisade synthetic capture fixture</body>', { headers: { 'Content-Type': 'text/html' } }));
   installSessionPolicy(profile, () => contents);
   const bridge = installAssistBridge(contents, { desktopVersion: '0.3.0' });
-  await contents.loadURL('https://fireband.app/assist-fixture');
+  await contents.loadURL('https://chat.fireband.app/assist-fixture');
   phase = "bridge shape";
   const keys = await contents.executeJavaScript('Object.keys(window.palisadeDesktopAssist).sort().join(",")');
   assert.equal(keys, 'getCapabilities,onCapabilitiesChanged,protocol');
@@ -27,7 +27,7 @@ app.whenReady().then(async () => {
   const report = await contents.executeJavaScript('window.palisadeDesktopAssist.getCapabilities({protocol:"palisade.assist.bridge",versions:[1]})');
   assert.equal(report.capture, 'unavailable'); assert.equal(report.nativeEndpoint, 'absent');
   phase = "subframe";
-  await contents.executeJavaScript('new Promise(resolve=>{const frame=document.createElement("iframe");frame.id="child";frame.src="https://fireband.app/frame";frame.onload=resolve;document.body.append(frame)})');
+  await contents.executeJavaScript('new Promise(resolve=>{const frame=document.createElement("iframe");frame.id="child";frame.src="https://chat.fireband.app/frame";frame.onload=resolve;document.body.append(frame)})');
   assert.equal(await contents.executeJavaScript('typeof document.getElementById("child").contentWindow.palisadeDesktopAssist'), 'undefined');
   assert.equal(await contents.executeJavaScript('typeof sourcePicker'), 'undefined');
   const controls = owner.contentView.children[1].webContents;

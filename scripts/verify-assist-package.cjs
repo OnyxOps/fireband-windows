@@ -30,7 +30,7 @@ async function verifyAssistPackage(resources = path.resolve('out/win-unpacked/re
     const compiled = JSON.parse(info.stdout);
     // Production Assist helper: production origin, no qualification pin or namespace, the
     // release-pinned issuer, native input and shared control, and no native resources.
-    if (compiled.origin !== 'https://fireband.app' || compiled.namespace !== null || compiled.issuerFingerprint !== null ||
+    if (compiled.origin !== 'https://chat.fireband.app' || compiled.namespace !== null || compiled.issuerFingerprint !== null ||
         compiled.nativeInput !== false || compiled.localYield !== false || compiled.compiledNativeInput !== true ||
         compiled.compiledSharedControl !== true || compiled.productionAssist !== true ||
         compiled.releaseIssuer !== RELEASE_ISSUER_FINGERPRINT || compiled.compiledNativeResources !== false) throw Error('Qualification helper cannot be packaged for production');

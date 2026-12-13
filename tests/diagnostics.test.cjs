@@ -210,8 +210,8 @@ test('bridge: only the trusted Palisade main frame, exact arguments, rate limite
   store.add(sample());
   const diagnostics = createDiagnostics({ app: fakeApp(), crashReporter: { start() {} }, store });
   const sent = [];
-  const mainFrame = { url: 'https://fireband.app/' };
-  const contents = Object.assign(new EventEmitter(), { mainFrame, isDestroyed: () => false, getURL: () => 'https://fireband.app/', send: c => sent.push(c) });
+  const mainFrame = { url: 'https://chat.fireband.app/' };
+  const contents = Object.assign(new EventEmitter(), { mainFrame, isDestroyed: () => false, getURL: () => 'https://chat.fireband.app/', send: c => sent.push(c) });
   const ipc = fakeIpc();
   let now = 0;
   const bridge = installDiagnosticsBridge(contents, { diagnostics, store, ipc, now: () => now });
@@ -278,8 +278,8 @@ test('bridge: desktop events are read and acknowledged only by the trusted page'
   const diagnostics = createDiagnostics({ app: fakeApp(), crashReporter: { start() {} }, store });
   const tel = createTelemetry({ dir, identity: diagnostics.identity, sessionId: diagnostics.sessionId });
   tel.lifecycle('ready', { durationMs: 1200 });
-  const mainFrame = { url: 'https://fireband.app/' };
-  const contents = Object.assign(new EventEmitter(), { mainFrame, isDestroyed: () => false, getURL: () => 'https://fireband.app/', send() {} });
+  const mainFrame = { url: 'https://chat.fireband.app/' };
+  const contents = Object.assign(new EventEmitter(), { mainFrame, isDestroyed: () => false, getURL: () => 'https://chat.fireband.app/', send() {} });
   const ipc = fakeIpc();
   installDiagnosticsBridge(contents, { diagnostics, store, telemetry: tel, ipc });
   const trusted = { sender: contents, senderFrame: mainFrame };

@@ -23,7 +23,7 @@ app.whenReady().then(async () => {
     headers: { 'Content-Type': 'text/html' },
   }));
   installSessionPolicy(profile, () => contents);
-  await contents.loadURL('https://fireband.app/permission-fixture');
+  await contents.loadURL('https://chat.fireband.app/permission-fixture');
   const denied = async (target, expression, label) => {
     const name = await target.executeJavaScript('(async () => { try { const stream = await (' + expression + '); stream.getTracks().forEach(track => track.stop()); return "GRANTED"; } catch (error) { return error.name; } })()', true);
     assert.ok(['NotAllowedError', 'AbortError', 'SecurityError'].includes(name), label + ': ' + name);
@@ -36,10 +36,10 @@ app.whenReady().then(async () => {
   assert.deepEqual(microphone, ['audio']); results.syntheticMicrophone = 'allowed-and-stopped';
   assert.equal(await contents.executeJavaScript('Notification.requestPermission()', true), 'granted');
   results.notifications = 'permission-granted-no-toast';
-  await contents.executeJavaScript('new Promise(resolve => { const frame=document.createElement("iframe"); frame.id="child"; frame.src="https://fireband.app/frame-fixture"; frame.onload=resolve; document.body.appendChild(frame); })');
+  await contents.executeJavaScript('new Promise(resolve => { const frame=document.createElement("iframe"); frame.id="child"; frame.src="https://chat.fireband.app/frame-fixture"; frame.onload=resolve; document.body.appendChild(frame); })');
   await denied(contents, 'document.getElementById("child").contentWindow.navigator.mediaDevices.getUserMedia({audio:true})', 'sameOriginSubframe');
   other = new BrowserWindow({ show: false, webPreferences: { partition: 'permission-smoke', sandbox: true, contextIsolation: true, nodeIntegration: false } });
-  await other.loadURL('https://fireband.app/other-fixture');
+  await other.loadURL('https://chat.fireband.app/other-fixture');
   await denied(other.webContents, 'navigator.mediaDevices.getUserMedia({audio:true})', 'wrongContents');
   const exposed = await contents.executeJavaScript('[typeof require, typeof process, typeof window.desktopControls]');
   assert.deepEqual(exposed, ['undefined', 'undefined', 'undefined']); results.noPrivilegedPageBridge = true;

@@ -100,11 +100,11 @@ test('bridge peer.close during a pending grant fences only that session through 
 
 test('first document navigation invalidates witnesses without ending the unbound native launch', async () => {
   const t = setup();
-  t.contents.emit('did-start-navigation', {}, 'https://fireband.app/', false, true);
+  t.contents.emit('did-start-navigation', {}, 'https://chat.fireband.app/', false, true);
   assert.equal(t.stops(), 0);
   await t.connect(DOC);
   assert.equal((await t.request('hello', { versions: [1] })).ok, true);
-  t.contents.emit('did-start-navigation', {}, 'https://fireband.app/', false, true);
+  t.contents.emit('did-start-navigation', {}, 'https://chat.fireband.app/', false, true);
   assert.equal(t.stops(), 1);
 });
 test('destroyed contents revoke scopes without reading a destroyed main frame', async () => {
@@ -135,7 +135,7 @@ function setup(options = {}) {
     },
   });
   const contents = Object.assign(new EventEmitter(), {
-    mainFrame: { url: "https://fireband.app/" },
+    mainFrame: { url: "https://chat.fireband.app/" },
     isDestroyed: () => false,
     getURL: () => contents.mainFrame.url,
     sent: [],
@@ -362,7 +362,7 @@ test("request timeout and reload reject late signatures and stale document expir
   t.contents.emit(
     "did-start-navigation",
     {},
-    "https://fireband.app/",
+    "https://chat.fireband.app/",
     false,
     true,
   );
@@ -435,7 +435,7 @@ test("completed peer/capture scopes stay cancellable and only terminal events su
   t.contents.emit(
     "did-start-navigation",
     {},
-    "https://fireband.app/",
+    "https://chat.fireband.app/",
     false,
     true,
   );
@@ -569,7 +569,7 @@ test("global stop permits confirmed terminal cleanup events but never old live e
   t.contents.emit(
     "did-start-navigation",
     {},
-    "https://fireband.app/",
+    "https://chat.fireband.app/",
     false,
     true,
   );

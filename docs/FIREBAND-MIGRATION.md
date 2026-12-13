@@ -2,7 +2,7 @@
 
 ## User behavior
 
-The app and setup manager display Fireband. The hosted client opens https://fireband.app; the old hosted origin is no longer trusted for production content. Release discovery and help links use OnyxOps/fireband-windows. The manager checks for releases on launch, keeps folder selection available, and runs the verified setup engine silently. Windows can still request administrator permission.
+The app and setup manager display Fireband. The hosted client opens https://chat.fireband.app; the old hosted origin is no longer trusted for production content. Release discovery and help links use OnyxOps/fireband-windows. The manager checks for releases on launch, keeps folder selection available, and runs the verified setup engine silently. Windows can still request administrator permission.
 
 Fresh manager installations default to C:\Program Files (x86)\Fireband. Existing Palisade installations remain discoverable through their previous directories and uninstall entries. The Windows executable stays Palisade.exe, the app ID stays org.onyxops.palisade, and existing native wire protocols are retained. Fireband uses its own local profile. The native updater accepts exact Fireband and legacy Palisade product labels, while continuing to require matching publisher, version, executable and installation path.
 
@@ -22,7 +22,7 @@ The Windows source comes from cortezdemartino/palisade-windows commit eb1a42ade6
 
 ## Current limitations and recovery
 
-This is source and local build preparation, not a production deployment. No DNS, homeserver identity or backend settings are changed. The hosted service must serve Fireband at fireband.app. If online discovery has no signed release yet, use a correctly signed offline bundle; do not bypass signature checks. An unavailable manager can be recovered with the official matching executable. Never force-close the app during assistance cleanup or delete profile directories to repair an installation.
+This is source and local build preparation, not a production deployment. No DNS, homeserver identity or backend settings are changed. The hosted service must serve the chat client at chat.fireband.app. If online discovery has no signed release yet, use a correctly signed offline bundle; do not bypass signature checks. An unavailable manager can be recovered with the official matching executable. Never force-close the app during assistance cleanup or delete profile directories to repair an installation.
 
 ## Local-data policy update
 

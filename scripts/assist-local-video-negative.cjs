@@ -62,7 +62,7 @@ async function setup(options = {}) {
     ...options,
   });
   current = { window, contents, hop };
-  await contents.loadURL('https://fireband.app/local-video-negative');
+  await contents.loadURL('https://chat.fireband.app/local-video-negative');
   return current;
 }
 function close() {

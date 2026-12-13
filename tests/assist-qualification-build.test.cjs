@@ -8,7 +8,7 @@ const { selectedFeatures } = require('../scripts/build-assist-qualification.cjs'
 const fixture = { origin: 'https://fixture.example:8443', issuerFingerprint: 'a'.repeat(64), namespace: 'acceptance-fixture' };
 const normal = value => JSON.parse(JSON.stringify(value));
 const policy = (profile = null, features = []) => ({ protocol: 'palisade.assist.build', version: 1,
-  origin: profile?.origin || 'https://fireband.app', namespace: profile?.namespace || null,
+  origin: profile?.origin || 'https://chat.fireband.app', namespace: profile?.namespace || null,
   issuerFingerprint: profile?.issuerFingerprint || null, nativeInput: false, localYield: false,
   compiledNativeInput: !profile || features.includes('native-input'), compiledNativeResources: features.includes('native-resources'),
   compiledSharedControl: !profile || features.includes('native-shared-control'), productionAssist: !profile,

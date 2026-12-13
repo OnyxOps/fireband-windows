@@ -7,7 +7,7 @@ const vm = require('node:vm');
 const { EventEmitter } = require('node:events');
 function harness() {
   const handlers = new Map(); let clock = 0;
-  const contents = Object.assign(new EventEmitter(), { mainFrame: { url: 'https://fireband.app/' },
+  const contents = Object.assign(new EventEmitter(), { mainFrame: { url: 'https://chat.fireband.app/' },
     getURL: () => contents.mainFrame.url, isDestroyed: () => false, sent: [], send: (...args) => contents.sent.push(args) });
   const context = { module: { exports: {} }, Object, require: name => name === 'electron' ? {
     ipcMain: { handle: (channel, handler) => handlers.set(channel, handler), removeHandler: channel => handlers.delete(channel) },
@@ -26,10 +26,10 @@ test('v1 main handler validates provenance, shape, rate and cleanup without wide
   for (const caller of [{ ...h.event, sender: {} }, { ...h.event, senderFrame: {} }]) assert.throws(() => h.invoke(undefined, caller));
   for (const request of [{}, { versions: [] }, { versions: [1], command: 'input' }, { versions: ['1'] }, { versions: Array(9).fill(1) }, { versions: [Infinity] }]) assert.throws(() => h.invoke(request));
   h.contents.mainFrame.url = 'https://evil.test/'; assert.throws(() => h.invoke());
-  h.contents.mainFrame.url = 'https://fireband.app/';
+  h.contents.mainFrame.url = 'https://chat.fireband.app/';
   for (let i = 0; i < 10; i++) h.invoke();
   assert.throws(() => h.invoke(), /rate/); h.clock(1000); h.invoke();
-  h.contents.emit('did-start-navigation', {}, 'https://fireband.app/', false, true);
+  h.contents.emit('did-start-navigation', {}, 'https://chat.fireband.app/', false, true);
   assert.throws(() => h.invoke()); h.contents.emit('did-finish-load'); h.invoke();
   h.bridge.changed(); assert.equal(h.contents.sent[0][0], 'palisade:assist-capabilities-changed');
   h.contents.emit('destroyed'); assert.equal(h.handlers.size, 0);
@@ -52,7 +52,7 @@ test('isolated preload exposes only the three canonical members, bounds requests
   const ipc = new EventEmitter(), calls = []; let api, unload;
   const report = JSON.parse(JSON.stringify(harness().invoke()));
   ipc.invoke = async (...args) => { calls.push(args); return report; };
-  const context = { Object, process: { isMainFrame: true }, location: { origin: 'https://fireband.app' },
+  const context = { Object, process: { isMainFrame: true }, location: { origin: 'https://chat.fireband.app' },
     window: { addEventListener: (name, fn) => { if (name === 'unload') { const previous = unload; unload = () => { previous?.(); fn(); }; } } },
     setTimeout, clearTimeout, require: () => ({ ipcRenderer: ipc, contextBridge: { exposeInMainWorld: (name, value) => {
       // Exactly two page globals: this Assist description API and the diagnostics bridge.

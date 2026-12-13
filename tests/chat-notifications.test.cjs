@@ -10,7 +10,7 @@ test('unread state accepts only the trusted main frame, shows the unread indicat
   let focused = false;
   let clock = 0;
   const window = Object.assign(new EventEmitter(), { isDestroyed: () => false, setIcon: icon => icons.push(icon), isFocused: () => focused, flashFrame: value => flashes.push(value) });
-  const contents = Object.assign(new EventEmitter(), { mainFrame: { url: 'https://fireband.app/' }, getURL: () => contents.mainFrame.url });
+  const contents = Object.assign(new EventEmitter(), { mainFrame: { url: 'https://chat.fireband.app/' }, getURL: () => contents.mainFrame.url });
   const context = { module: { exports: {} }, __dirname: path.join(__dirname, '../src'), require: name => name === 'electron' ? { ipcMain, nativeImage: { createFromPath: filename => path.basename(filename) } } : name === './security-policy.cjs' ? require('../src/security-policy.cjs') : require(name) };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/chat-notifications.cjs'), 'utf8'), context);
   context.module.exports.installChatNotifications(window, contents, { notify: text => notices.push(text), openWindow() {}, now: () => clock, setUnreadIndicator: icon => trayIcons.push(icon) });
@@ -28,9 +28,9 @@ test('unread state accepts only the trusted main frame, shows the unread indicat
   emit({ count: -1, baseline: false }); emit({ count: 10000, baseline: false }); emit({ count: '2', baseline: false });
   assert.equal(icons.length, total);
   contents.mainFrame.url = 'https://example.com/'; emit({ count: 2, baseline: false }); assert.equal(icons.length, total);
-  contents.mainFrame.url = 'https://fireband.app/';
+  contents.mainFrame.url = 'https://chat.fireband.app/';
   clock = 6000; emit({ count: 1, baseline: false }); assert.equal(notices.length, 2);
-  contents.emit('did-start-navigation', {}, 'https://fireband.app/', false, true); assert.equal(icons.at(-1), 'icon.ico');
+  contents.emit('did-start-navigation', {}, 'https://chat.fireband.app/', false, true); assert.equal(icons.at(-1), 'icon.ico');
   assert.equal(trayIcons.at(-1), 'icon.ico');
   assert.ok(icons.every(icon => icon === 'icon.ico'));
   emit({ count: 20, baseline: true }); assert.equal(notices.length, 2);

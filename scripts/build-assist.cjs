@@ -35,7 +35,7 @@ function verifyBuildPolicy(policy, qualification, features = []) {
   if (files) fields.push('compiledFileTransfer');
   if (!policy || Object.keys(policy).sort().join(',') !== fields.sort().join(',') ||
       policy.protocol !== 'palisade.assist.build' || policy.version !== 1 ||
-      policy.origin !== (qualification?.origin || 'https://fireband.app') ||
+      policy.origin !== (qualification?.origin || 'https://chat.fireband.app') ||
       policy.namespace !== (qualification?.namespace || null) || policy.issuerFingerprint !== (qualification?.issuerFingerprint || null) ||
       policy.nativeInput !== false || policy.localYield !== false ||
       (extended && policy.compiledClipboardExtended !== true) ||

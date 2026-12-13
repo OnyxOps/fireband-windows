@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createCaptureController } = require('../src/assist/capture.cjs');
 function fixture(options = {}) {
-  const frame = { url: 'https://fireband.app/' }, sources = [{ id: 'screen:0:0', name: 'Display 1' }, { id: 'window:11:0', name: 'Fixture' }];
+  const frame = { url: 'https://chat.fireband.app/' }, sources = [{ id: 'screen:0:0', name: 'Display 1' }, { id: 'window:11:0', name: 'Fixture' }];
   let calls = 0, revoked = 0;
   const contents = { mainFrame: frame, getURL: () => frame.url, isDestroyed: () => false };
   const owner = { isDestroyed: () => false, isVisible: () => true, isMinimized: () => false };

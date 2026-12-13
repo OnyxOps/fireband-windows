@@ -166,7 +166,7 @@ app
         });
       } else hop = createIsolatedCapture(captureOptions);
     } else hop = createLocalVideoHop(sharedOptions);
-    await contents.loadURL("https://fireband.app/local-video-fixture");
+    await contents.loadURL("https://chat.fireband.app/local-video-fixture");
     let source = { kind: "synthetic" };
     if (desktopMode) {
       // A hidden test-process STARTUPINFO can suppress the first native show.

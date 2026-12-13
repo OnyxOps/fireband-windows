@@ -46,7 +46,7 @@ app.whenReady().then(async () => {
     owner = new BrowserWindow({ show: false, width: 640, height: 360,
       webPreferences: { partition: 'capture-admission-smoke', sandbox: true, contextIsolation: true, nodeIntegration: false } });
     contents = owner.webContents;
-    await contents.loadURL('https://fireband.app/capture-admission-fixture');
+    await contents.loadURL('https://chat.fireband.app/capture-admission-fixture');
     activeCase = { name, controllerAvailable, expectMicrophone, permissions: [] };
     cases.push(activeCase);
     if (typeof expression === 'function') expression = expression(owner, contents);

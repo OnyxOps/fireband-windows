@@ -1,6 +1,6 @@
 # Fireband for Windows
 
-Fireband's Windows desktop app opens **https://fireband.app**. Source, support and releases live in [OnyxOps/fireband-windows](https://github.com/OnyxOps/fireband-windows).
+Fireband's Windows desktop app opens **https://chat.fireband.app**. Source, support and releases live in [OnyxOps/fireband-windows](https://github.com/OnyxOps/fireband-windows).
 
 This migration starts from Palisade Windows commit `eb1a42ade6733299546240d6b0532b0308e54741` (0.3.6). The desktop candidate is **0.3.7**; the recovered and updated setup manager is **1.0.2**. Existing update verification, native process protections and default-off Assist gates are retained.
 

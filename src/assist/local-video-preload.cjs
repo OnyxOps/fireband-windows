@@ -22,7 +22,7 @@ function selectedRoute(ice) {
   const provider = location.href === 'palisade-controls://app/assist-provider.html';
   const originPrefix = '--palisade-assist-native-origin=';
   const allowedOrigin = process.argv.find(value => value.startsWith(originPrefix))?.slice(originPrefix.length)
-    ?? 'https://fireband.app';
+    ?? 'https://chat.fireband.app';
   if (!provider && location.origin !== allowedOrigin) return;
   const documentId = crypto.randomUUID(),
     command = 'palisade:local-video-command',

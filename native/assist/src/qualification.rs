@@ -1,11 +1,11 @@
 //! Optional compile-time disposable-service profile. No runtime trust override.
 pub const ORIGIN: &str = match option_env!("PALISADE_ASSIST_BUILD_ORIGIN") {
     Some(origin) => origin,
-    None => "https://fireband.app",
+    None => "https://chat.fireband.app",
 };
 const PIN: Option<&str> = option_env!("PALISADE_ASSIST_BUILD_ISSUER");
 const NAMESPACE: Option<&str> = option_env!("PALISADE_ASSIST_BUILD_NAMESPACE");
-const PRODUCTION_ORIGIN: &str = "https://fireband.app";
+const PRODUCTION_ORIGIN: &str = "https://chat.fireband.app";
 /// Production Assist issuer (project-palisade #47), pinned through the signed release.
 /// SHA-256 of the raw Ed25519 public key served at /api/v1/assist/issuer.
 pub const RELEASE_ISSUER_FINGERPRINT: &str =
@@ -35,9 +35,9 @@ fn validate<'a>(
     pin: Option<&str>,
     namespace: Option<&str>,
 ) -> Result<(&'a str, u16), &'static str> {
-    if origin == "https://fireband.app" {
+    if origin == "https://chat.fireband.app" {
         return if pin.is_none() && namespace.is_none() {
-            Ok(("fireband.app", 443))
+            Ok(("chat.fireband.app", 443))
         } else {
             Err("invalid-build-profile")
         };
@@ -68,7 +68,10 @@ fn validate<'a>(
     };
     if host.is_empty()
         || host.len() > 253
-        || host.trim_end_matches('.') == "fireband.app"
+        || matches!(
+            host.trim_end_matches('.'),
+            "chat.fireband.app" | "fireband.app"
+        )
         || port == 0
         || !host
             .bytes()
@@ -102,8 +105,8 @@ mod tests {
         );
         for origin in [
             "http://fixture.example",
-            "https://fireband.app",
-            "https://fireband.app.",
+            "https://chat.fireband.app",
+            "https://chat.fireband.app.",
             "https://fixture.example/path",
             "https://user@fixture.example",
             "https://fixture.example:0",

@@ -2,7 +2,7 @@
 
 /** The only top-level renderer origin trusted by the public desktop edition. */
 const { qualification } = require('./assist/qualification.cjs');
-const PALISADE_URL = qualification ? qualification.origin + '/' : 'https://fireband.app/';
+const PALISADE_URL = qualification ? qualification.origin + '/' : 'https://chat.fireband.app/';
 const PALISADE_ORIGIN = new URL(PALISADE_URL).origin;
 
 function parseUrl(value) {

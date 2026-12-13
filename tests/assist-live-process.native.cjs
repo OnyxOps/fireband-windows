@@ -192,7 +192,7 @@ test('actual persistent endpoint negotiates canonical v1 through monitor/coordin
     assert.deepEqual(status, { endpoint: { enrolled: false, endpointId: null, pin: 'none' },
       capture: { operation: null, state: 'idle', trackSid: null }, controller: { session: null, state: 'idle' } });
     await assert.rejects(channel.request(canonical('enroll.key', { origin: 'https://attacker.example' }), 3), { code: 'binding-mismatch' });
-    await assert.rejects(channel.request(canonical('enroll.key', { origin: 'https://fireband.app' }), 3), { code: 'not-enrolled' });
+    await assert.rejects(channel.request(canonical('enroll.key', { origin: 'https://chat.fireband.app' }), 3), { code: 'not-enrolled' });
     await assert.rejects(channel.request(canonical('grant.offer', { session: 'session_test', grant: '{}' }), 3), { code: 'not-enrolled' });
     await assert.rejects(channel.request(canonical('capture.start', { operation: 'capture_test', room: '!room:example.test' }), 3), { code: 'capture-unavailable' });
     await assert.rejects(channel.request(canonical('peer.offer', { session: 'session_test', grantId: 'grant_test', sdp: 'not-sdp' }), 3), { code: 'transport-mismatch' });

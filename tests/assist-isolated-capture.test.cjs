@@ -17,7 +17,7 @@ function fixture(enumerate, start, onSelect) {
     contents = Object.assign(new EventEmitter(), {
       mainFrame: {},
       isDestroyed: () => false,
-      getURL: () => 'https://fireband.app/',
+      getURL: () => 'https://chat.fireband.app/',
     }),
     parent = Object.assign(new EventEmitter(), {
       isDestroyed: () => false,

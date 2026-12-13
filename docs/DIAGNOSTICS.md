@@ -69,7 +69,7 @@ or media content, file names or contents, paths with user names, URLs, hardware 
 
 ## Bridge (`palisade.diagnostics` v1)
 
-Exposed as `window.palisadeDiagnostics` only to the main frame on `https://fireband.app`
+Exposed as `window.palisadeDiagnostics` only to the main frame on `https://chat.fireband.app`
 (`chat-notifications-preload.cjs`). Members: `info()`, `pending()`, `acknowledge(ids)`,
 `breadcrumb(crumb)`, `onRecovery(listener)`. The main process accepts calls only from the trusted
 main frame (same checks as the Assist bridge), exact arguments, 10 calls/s and 20 breadcrumbs/s.

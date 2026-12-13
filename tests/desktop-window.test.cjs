@@ -158,7 +158,7 @@ test('tray close stays silent, explicit notification click restores the app, and
   const notices = []; const externalSettings = []; let diagnosticText;
   let hidden = 0, shown = 0, focused = 0, reloaded = 0, reloadAnswer = 1, appMenu, trayMenu, openSettings, deviceAction, failSave = false;
   const prompts = [], openedSections = []; let manualChecks = 0;
-  const remote = Object.assign(new EventEmitter(), { isDestroyed: () => false, getURL: () => 'https://fireband.app/', setWindowOpenHandler() {}, loadURL: async () => {}, reload() { reloaded++; }, focus: () => focused++ });
+  const remote = Object.assign(new EventEmitter(), { isDestroyed: () => false, getURL: () => 'https://chat.fireband.app/', setWindowOpenHandler() {}, loadURL: async () => {}, reload() { reloaded++; }, focus: () => focused++ });
   const window = Object.assign(new EventEmitter(), { getContentSize: () => [1000, 700], hide: () => hidden++, show: () => shown++, focus() {}, isMinimized: () => false, isDestroyed: () => false });
   let flushCookies, storageFlushed = false;
   const cookies = new Promise(resolve => { flushCookies = resolve; });

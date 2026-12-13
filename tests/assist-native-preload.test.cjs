@@ -47,7 +47,7 @@ function setup(overrides = {}) {
     Object,
     crypto: { randomUUID },
     process: { isMainFrame: true, argv: ["--palisade-assist-native"] },
-    location: { origin: "https://fireband.app" },
+    location: { origin: "https://chat.fireband.app" },
     window: { addEventListener: (name, fn) => events.on(name, fn) },
     setTimeout: (fn, delay) => {
       timers.set(++timerId, { fn, delay });

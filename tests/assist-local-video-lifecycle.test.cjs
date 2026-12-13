@@ -17,7 +17,7 @@ test('old provider load rejection, crash, load failure and queued timeout cannot
     destroy() { this.destroyed = true; this.emit('closed'); }
     loadURL() { return this.load.promise; }
   }
-  const consumer = Object.assign(new EventEmitter(), { mainFrame: { url: 'https://fireband.app/' }, getURL: () => 'https://fireband.app/', isDestroyed: () => false, send() {} });
+  const consumer = Object.assign(new EventEmitter(), { mainFrame: { url: 'https://chat.fireband.app/' }, getURL: () => 'https://chat.fireband.app/', isDestroyed: () => false, send() {} });
   const parent = Object.assign(new EventEmitter(), { isDestroyed: () => false, isVisible: () => true, isMinimized: () => false });
   const context = { module: { exports: {} }, __dirname: require('node:path').dirname(require.resolve('../src/assist/local-video-hop.cjs')), AbortController, setTimeout: callback => { const timer = { callback, unref() {} }; timers.push(timer); return timer; }, clearTimeout() {}, setInterval: () => ({ unref() {} }), clearInterval() {},
     require: name => name === 'electron' ? { BrowserWindow: Provider, ipcMain: ipc } : name === '../desktop-window.cjs' ? { installControlsProtocol() {} } : name.startsWith('./') ? require('../src/assist/' + name.slice(2)) : name === '../security-policy.cjs' ? require('../src/security-policy.cjs') : require(name) };

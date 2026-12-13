@@ -9,15 +9,17 @@ const {
 } = require('../src/security-policy.cjs');
 
 test('only exact Palisade HTTPS origin may host the renderer', () => {
-  for (const url of [PALISADE_URL, 'https://fireband.app/join#code', 'https://FIREBAND.APP/register']) {
+  for (const url of [PALISADE_URL, 'https://chat.fireband.app/join#code', 'https://CHAT.FIREBAND.APP/register']) {
     assert.equal(isPalisadeUrl(url), true, url);
   }
   for (const url of [
+    'https://fireband.app/',
+    'http://chat.fireband.app/',
     'http://palisade.onyxops.org/',
     'http://localhost:5173/',
-    'https://fireband.app.evil.test/',
+    'https://chat.fireband.app.evil.test/',
     'https://sub.palisade.onyxops.org/',
-    'https://fireband.app@evil.test/',
+    'https://chat.fireband.app@evil.test/',
     'https://admin:p@palisade.onyxops.org/',
     'file:///C:/Windows/system.ini',
     'javascript:alert(1)',
@@ -29,7 +31,7 @@ test('only exact Palisade HTTPS origin may host the renderer', () => {
 test('external links accept only credential-free HTTPS and are never Palisade itself', () => {
   assert.equal(normaliseExternalUrl('https://example.com/a?b=c'), 'https://example.com/a?b=c');
   for (const url of [
-    'https://fireband.app/channels', 'http://example.com', 'javascript:alert(1)',
+    'https://chat.fireband.app/channels', 'http://example.com', 'javascript:alert(1)',
     'file:///C:/foo', 'mailto:test@example.com', 'https://x:y@example.com/',
     'https://example.com/\nattack', 'x'.repeat(2200),
   ]) assert.equal(normaliseExternalUrl(url), null, url.slice(0, 90));

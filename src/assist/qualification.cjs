@@ -7,7 +7,7 @@ function validateQualification(value) {
   let url;
   try { url = new URL(value.origin); } catch { throw Error('Invalid Assist qualification origin'); }
   if (url.protocol !== 'https:' || url.origin !== value.origin || url.username || url.password ||
-      !/^[a-z0-9.-]+$/.test(url.hostname) || url.hostname.replace(/\.+$/, '') === 'fireband.app' || url.port === '0' ||
+      !/^[a-z0-9.-]+$/.test(url.hostname) || ['fireband.app', 'chat.fireband.app'].includes(url.hostname.replace(/\.+$/, '')) || url.port === '0' ||
       !/^[a-f0-9]{64}$/.test(value.issuerFingerprint) || !/^[a-z][a-z0-9-]{2,31}$/.test(value.namespace)) {
     throw Error('Invalid Assist qualification profile');
   }

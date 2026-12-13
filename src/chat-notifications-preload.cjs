@@ -24,7 +24,7 @@ function report() {
 // until its compiled coordinator, native authority and acceptance gates are met.
 const nativeOriginArgument = typeof process !== 'undefined' && Array.isArray(process.argv)
   ? process.argv.find(value => value.startsWith('--palisade-assist-native-origin=')) : null;
-const nativeOrigin = nativeOriginArgument ? nativeOriginArgument.slice('--palisade-assist-native-origin='.length) : 'https://fireband.app';
+const nativeOrigin = nativeOriginArgument ? nativeOriginArgument.slice('--palisade-assist-native-origin='.length) : 'https://chat.fireband.app';
 if (typeof process !== 'undefined' && process.isMainFrame && location.origin === nativeOrigin && Array.isArray(process.argv) && process.argv.includes('--palisade-assist-native')) {
   const documentId = crypto.randomUUID(), listeners = new Set(), calls = new Set();
   let alive = true;
@@ -97,7 +97,7 @@ window.addEventListener('DOMContentLoaded', () => {
 }, { once: true });
 
 // Canonical v1 bridge: descriptions only; no session, file, clipboard or input operations.
-if (typeof process !== 'undefined' && process.isMainFrame && location.origin === 'https://fireband.app') {
+if (typeof process !== 'undefined' && process.isMainFrame && location.origin === 'https://chat.fireband.app') {
   const protocol = 'palisade.assist.bridge';
   const listeners = new Set();
   const valid = value => value && typeof value === "object" && !Array.isArray(value) &&
@@ -134,7 +134,7 @@ if (typeof process !== 'undefined' && process.isMainFrame && location.origin ===
 
 // Diagnostics bridge v1 (src/diagnostics/bridge.cjs): pending crash summaries, acknowledgement
 // and breadcrumb forwarding only. No files, dumps, settings or session data.
-if (typeof process !== 'undefined' && process.isMainFrame && location.origin === 'https://fireband.app') {
+if (typeof process !== 'undefined' && process.isMainFrame && location.origin === 'https://chat.fireband.app') {
   const listeners = new Set();
   const recovery = () => { for (const listener of listeners) { try { listener(); } catch {} } };
   ipcRenderer.on('palisade:diagnostics-recovery', recovery);

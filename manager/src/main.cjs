@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, dialog, shell, nativeTheme, Notification, protocol } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, nativeTheme, protocol } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const os = require('node:os');
@@ -109,11 +109,6 @@ async function install(signal) {
   const machine = plan.machine || windows.installationScope(directory);
   const affected = new Set([previousPath, directory, ...legacyPaths]);
   for (const folder of affected) await windows.ensureClientClosed(folder);
-  const answer = await dialog.showMessageBox(win, { type: 'question', title: 'Install Fireband',
-    message: legacy ? 'Replace Palisade with Fireband ' + manifest.version + '?' : state.current.status === 'missing' ? 'Install Fireband ' + manifest.version + '?' : 'Update or repair Fireband ' + manifest.version + '?',
-    detail: (legacy ? 'Palisade application files will be replaced and its old local profile, settings and cache will be deleted after Fireband is verified. Existing Fireband data and server-side messages are kept.\n\n' : '') + 'Destination: ' + directory + '\nSave your work and close Fireband. This manager will install the verified package. Windows may request administrator permission. Your Fireband profile and sessions will be retained. The selected folder and shortcut preference will be used.',
-    buttons: ['Continue', 'Cancel'], defaultId: 1, cancelId: 1, noLink: true });
-  if (answer.response !== 0) { state.phase = 'ready'; state.message = 'Installation cancelled.'; return; }
   state.busy = true; state.canCancel = true; state.phase = 'preparing'; state.message = 'Checking the installation folder and disk space…'; push();
   if (state.current.status === 'missing' || legacy) {
     const entries = await fs.readdir(directory).catch(e => { if (e.code === 'ENOENT') return []; throw e; });
@@ -154,7 +149,6 @@ async function install(signal) {
       settings.record(manifest.version, 'completed'); settings.value.pending = null; await settings.save();
       state.phase = 'complete'; state.message = 'Fireband ' + manifest.version + ' is ready.';
       await log('installation.completed');
-      if (Notification.isSupported()) new Notification({ title: 'Fireband is ready', body: 'Installation verified. You can launch Fireband.', icon }).show();
     } catch (e) {
       settings.record(manifest.version, 'failed'); if (!(legacy && installationVerified)) settings.value.pending = null; await settings.save();
       state.recovery = installationVerified && legacy ? 'Fireband is installed. Old local cleanup is pending and will retry next time this manager starts. Fireband data is retained.' : 'Installation did not verify. Refresh detection, locate a custom installation, or retry the same verified package with Repair. Your profile was not removed.';
@@ -224,7 +218,9 @@ async function initialize() {
   win.webContents.on('will-navigate', e => e.preventDefault());
   win.webContents.session.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
   win.webContents.session.setPermissionCheckHandler(() => false);
-  win.on('close', e => { if (installing || busy) { e.preventDefault(); dialog.showMessageBox(win, { type: 'info', message: installing ? 'Wait for installation to finish before closing this utility.' : 'Cancel the active operation before closing.', buttons: ['OK'] }); } });
+  win.on('close', event => {
+    if (installing || busy) event.preventDefault();
+  });
   ipcMain.handle('snapshot', () => state);
   ipcMain.handle('command', async (event, name, value) => {
     if (event.sender !== win.webContents || event.senderFrame !== win.webContents.mainFrame || typeof name !== 'string') return;
@@ -285,6 +281,6 @@ if (locked) {
       await refresh(); await check(signal);
     });
   });
-  app.whenReady().then(initialize).catch(async () => { await log('startup.failed'); await dialog.showMessageBox({ type: 'error', message: 'Fireband Installer could not load its interface.', detail: 'Re-download the utility and try again. If the problem continues, contact support. No client installer was run.' }); app.quit(); });
+  app.whenReady().then(initialize).catch(async () => { await log('startup.failed'); app.quit(); });
   app.on('window-all-closed', () => app.quit());
 }
