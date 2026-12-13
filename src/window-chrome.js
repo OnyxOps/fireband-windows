@@ -150,7 +150,8 @@ if (controls) {
     document.getElementById('about-version').textContent = state.version;
     document.getElementById('build-details').textContent = `Windows ${state.architecture || 'x64'} · ${state.buildKind || 'desktop'} build`;
     document.getElementById('runtime-details').textContent = state.electronVersion ? 'Electron ' + state.electronVersion : 'Not available';
-    document.getElementById('update-status').textContent = (state.updateStatus || 'Update status unavailable').replace(/^Updates:\s*/, '');
+    const updateStatus = (state.updateStatus || 'Update status unavailable').replace(/^Updates:\s*/, '');
+    document.getElementById('update-status').textContent = updateStatus.replace(/^[a-z]/, first => first.toUpperCase());
     document.getElementById('latest-version').textContent = state.latestVersion || 'Not checked';
     const lastCheck = document.getElementById('last-update-check');
     lastCheck.textContent = state.lastUpdateCheck ? new Date(state.lastUpdateCheck).toLocaleString() : 'Never';
