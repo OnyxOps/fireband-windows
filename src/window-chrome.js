@@ -141,7 +141,9 @@ if (controls) {
     document.getElementById('tray-setting').checked = state.keepRunningInTray;
     document.getElementById('login-setting').checked = state.launchOnLogin;
     document.getElementById('login-setting').disabled = !state.loginAvailable;
-    document.getElementById('login-unavailable').hidden = state.loginAvailable;
+    const loginUnavailable = document.getElementById('login-unavailable');
+    loginUnavailable.hidden = state.loginAvailable;
+    if (state.buildKind === 'msix') loginUnavailable.textContent = 'Launch at sign-in is unavailable in this test package.';
     document.getElementById('close-behavior').textContent = state.keepRunningInTray
       ? 'Close and Minimize hide the window in the system tray. To exit completely, choose Quit Fireband from the tray menu.'
       : 'Close exits Fireband after assistance cleanup and profile saving. Minimize keeps it on the taskbar.';
@@ -159,8 +161,10 @@ if (controls) {
     meter.hidden = !['downloading', 'verifying'].includes(state.updatePhase);
     meter.value = state.updateProgress || 0;
     meter.setAttribute('aria-valuetext', state.updatePhase === 'verifying' ? 'Verifying the installer' : `${state.updateProgress || 0}% downloaded`);
-    document.getElementById('update-unavailable').hidden = state.updaterAvailable;
-    document.getElementById('check-updates').disabled = state.updateBusy;
+    const updateUnavailable = document.getElementById('update-unavailable');
+    updateUnavailable.hidden = state.updaterAvailable;
+    if (state.buildKind === 'msix') updateUnavailable.textContent = 'Windows manages updates for this package.';
+    document.getElementById('check-updates').disabled = state.updateBusy || state.buildKind === 'msix';
     document.getElementById('open-updates').disabled = state.updateBusy || !state.managerAvailable;
     for (const [id, shown, label] of [
       ['update-download', state.updateCanDownload, state.updatePhase === 'failed' ? 'Retry download' : 'Download update'],

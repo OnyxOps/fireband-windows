@@ -34,6 +34,7 @@ const {
 // The hosted client has an unread observer and the canonical description-only Assist v1 API.
 // Only the isolated local window-controls view has a narrowly scoped control bridge.
 // The web client remains responsible for Matrix auth, Rust cryptography, and E2EE.
+const msix = process.platform === 'win32' && process.windowsStore === true;
 const PARTITION = qualification ? 'persist:palisade-assist-qualification-' + qualification.namespace : 'persist:palisade-desktop';
 const ICON = path.join(__dirname, '..', 'assets', 'icon.ico');
 let window = null;
@@ -81,12 +82,14 @@ const prepareForExit = createExitPreparation({
 if (qualification) app.setPath('userData', path.join(app.getPath('appData'), 'Palisade-Assist-Qualification-' + qualification.namespace));
 app.setName(qualification ? 'Palisade Assist Qualification' : 'Fireband');
 if (!qualification && app.isPackaged) {
-  const profilePath = path.join(app.getPath('appData'), 'Fireband');
+  const profilePath = msix
+    ? require('./windows-msix-profile.cjs').msixProfile(process.execPath, process.env.LOCALAPPDATA)
+    : path.join(app.getPath('appData'), 'Fireband');
   mkdirSync(profilePath, { recursive: true });
   app.setPath('userData', profilePath);
 }
 // Development Electron must never take the installed client's shell identity.
-if (process.platform === 'win32') app.setAppUserModelId(qualification ? APP_ID + '.qualification.' + qualification.namespace : app.isPackaged ? APP_ID : APP_ID + '.development');
+if (process.platform === 'win32' && !msix) app.setAppUserModelId(qualification ? APP_ID + '.qualification.' + qualification.namespace : app.isPackaged ? APP_ID : APP_ID + '.development');
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -140,7 +143,7 @@ if (!app.requestSingleInstanceLock()) {
 
   app.whenReady().then(async () => {
     let native;
-    if (!qualification && app.isPackaged && process.platform === 'win32') {
+    if (!msix && !qualification && app.isPackaged && process.platform === 'win32') {
       const helper = createNativeHelper({ resources: process.resourcesPath, version: app.getVersion() });
       try {
         const status = await helper.status();
@@ -154,11 +157,11 @@ if (!app.requestSingleInstanceLock()) {
         updateStatus = 'Updates: built-in updater unavailable. Use Update Manager to repair.';
       }
     }
-    void ensureAppRegistration({ packaged: app.isPackaged && !qualification, shell, appData: app.getPath('appData') }).catch(() => {
+    void ensureAppRegistration({ packaged: app.isPackaged && !qualification && !msix, shell, appData: app.getPath('appData') }).catch(() => {
       notificationStatus = 'Windows app registration could not be repaired. Run the official installer to repair it.';
       refreshDeviceSettings?.();
     });
-    notificationBranding = ensureNotificationBranding({ packaged: app.isPackaged && !qualification }).then(() => true).catch(() => {
+    notificationBranding = ensureNotificationBranding({ packaged: app.isPackaged && !qualification && !msix }).then(() => true).catch(() => {
       notificationStatus = 'Windows notification branding could not be registered.';
       refreshDeviceSettings?.();
       return false;
@@ -168,9 +171,11 @@ if (!app.requestSingleInstanceLock()) {
     mediaSettings = openMediaSettings(app.getPath('userData'));
     keepRunningInTray = desktopSettings.keepRunningInTray;
     const profile = session.fromPartition(PARTITION, { cache: true });
-    createMainWindow(profile, Boolean(native) || !app.isPackaged || Boolean(qualification));
+    if (msix) updateStatus = 'Updates: managed by Windows';
+    createMainWindow(profile, msix || Boolean(native) || !app.isPackaged || Boolean(qualification));
     createTray();
     if (qualification) { updateStatus = 'Updates unavailable in qualification builds'; createApplicationMenu(); return; }
+    if (msix) { createApplicationMenu(); return; }
     updaterController = createUpdateController(() => window, (status) => {
       const changed = updateStatus !== status;
       updateStatus = status;
@@ -206,10 +211,10 @@ function createMainWindow(profile, startupVerified) {
   const desktop = createDesktopWindow({ partition: PARTITION, icon, nativeAssist: nativeEndpointEnabled && app.isPackaged && startupVerified,
     nativeCapture,
     onSettings: () => ({ keepRunningInTray, launchOnLogin: app.getLoginItemSettings().openAtLogin,
-      loginAvailable: app.isPackaged && !qualification, version: app.getVersion(), updateStatus, notificationStatus, nativeAssistStatus,
+      loginAvailable: app.isPackaged && !qualification && !msix, version: app.getVersion(), updateStatus, notificationStatus, nativeAssistStatus,
       architecture: process.arch, electronVersion: process.versions.electron,
-      managerAvailable: app.isPackaged && !qualification,
-      buildKind: qualification ? 'qualification' : app.isPackaged ? 'installed' : 'development', deviceFeedback, deviceFeedbackError,
+      managerAvailable: app.isPackaged && !qualification && !msix,
+      buildKind: msix ? 'msix' : qualification ? 'qualification' : app.isPackaged ? 'installed' : 'development', deviceFeedback, deviceFeedbackError,
       media: mediaSettings?.snapshot(), mediaError: mediaSettings?.error() || '', mediaShortcutFailures: mediaShortcuts?.failures() || [],
       ...updaterController?.notesState?.() }),
     onMediaSettings: (request) => {
@@ -229,7 +234,7 @@ function createMainWindow(profile, startupVerified) {
       deviceFeedback = ''; deviceFeedbackError = false;
       try {
       if (action === 'tray-on' || action === 'tray-off') trayPreferenceItem().click({ checked: action === 'tray-on' });
-      else if ((action === 'login-on' || action === 'login-off') && app.isPackaged && !qualification) {
+      else if ((action === 'login-on' || action === 'login-off') && app.isPackaged && !qualification && !msix) {
         app.setLoginItemSettings({ openAtLogin: action === 'login-on' }); createApplicationMenu();
       } else if (action === 'notification-test') notifyDesktop('Desktop notifications are available while Fireband is open or in the tray.');
       else if (action === 'notification-settings' || action === 'microphone-settings') {

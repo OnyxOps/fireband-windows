@@ -67,7 +67,7 @@ contextBridge.exposeInMainWorld('desktopControls', {
         notesStatus: typeof state.notesStatus === 'string' ? state.notesStatus.slice(0, 200) : '',
         releaseHistory: boundedNotes(state.releaseHistory), settingsOpenTo: ['general', 'permissions', 'keybinds', 'updates', 'whats-new', 'about', 'account'].includes(state.settingsOpenTo) ? state.settingsOpenTo : '',
         architecture: ['x64', 'arm64', 'ia32'].includes(state.architecture) ? state.architecture : '',
-        buildKind: ['installed', 'development', 'qualification'].includes(state.buildKind) ? state.buildKind : '',
+        buildKind: ['installed', 'development', 'qualification', 'msix'].includes(state.buildKind) ? state.buildKind : '',
         electronVersion: typeof state.electronVersion === 'string' ? state.electronVersion.slice(0, 64) : '',
         deviceFeedback: typeof state.deviceFeedback === 'string' ? state.deviceFeedback.slice(0, 200) : '',
         deviceFeedbackError: state.deviceFeedbackError === true,
