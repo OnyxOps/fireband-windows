@@ -90,6 +90,10 @@ app.whenReady().then(async () => {
   assert.equal(await controls.executeJavaScript("document.getElementById('update-restart').hidden"), true);
   await controls.executeJavaScript("document.getElementById('update-cancel').click()");
   await pause(100); assert.equal(deviceActions.at(-1), 'update-cancel');
+  updateState = { ...updateState, updatePhase: 'idle', updateBusy: false, updateStatus: 'Updates: up to date.' };
+  desktop.refreshSettings();
+  await pause(100);
+  assert.equal(await controls.executeJavaScript("document.getElementById('update-status').textContent"), 'Up to date.');
   await controls.executeJavaScript("document.querySelector('[data-section=about]').click()");
   await controls.executeJavaScript("document.getElementById('copy-diagnostics').click()");
   await pause(100);
