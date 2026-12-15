@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "version": "0.3.7",
+  "locale": "en",
+  "title": "Fireband for Windows",
+  "summary": "Use Fireband branding and fireband.app, with updates from OnyxOps/fireband-windows.",
+  "sections": [
+    {
+      "category": "improved",
+      "items": [
+        "The Windows app and setup manager use Fireband branding and open the Fireband website.",
+        "Updates and support use OnyxOps/fireband-windows. Existing Windows identity, executable names and profile data remain compatible.",
+        "The manager replaces detected Palisade and removes its old local profile and cache after verifying Fireband. Fireband uses a separate local profile that is retained on future updates."
+      ]
+    },
+    {
+      "category": "limitations",
+      "items": [
+        "Installed-upgrade and authenticated-session acceptance on a disposable device remain required before publishing.",
+        "The new repository needs the authorized signing credentials and the matching manager release before its release workflow can publish."
+      ]
+    }
+  ],
+  "compatibility": [
+    "Windows 10 and 11 on x64. Fireband local data and server-side messages are retained; old local Palisade data is removed after verified replacement. A fresh Fireband profile requires signing in again."
+  ]
+}

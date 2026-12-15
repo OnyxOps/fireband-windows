@@ -1,0 +1,110 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Prepare locked Electron runtime for native clock verification
+        run: |
+          node node_modules/electron/install.js
+          if ($LASTEXITCODE -ne 0) { throw 'Locked Electron runtime installation failed.' }
+          node -e "if (!require('node:fs').existsSync(require('electron'))) throw Error('Locked Electron executable missing')"
+          if ($LASTEXITCODE -ne 0) { throw 'Locked Electron runtime is unavailable.' }
+      - name: Install pinned native toolchain
+        run: rustup toolchain install 1.98.1 --profile minimal --component rustfmt --component clippy
+      - name: Verify native guardian
+        run: |
+          npm run test:assist-native
+          if ($LASTEXITCODE -ne 0) { throw 'Native verification failed.' }
+          npm run build:assist
+          if ($LASTEXITCODE -ne 0) { throw 'Native compilation failed.' }
+          npm run test:assist-process
+          if ($LASTEXITCODE -ne 0) { throw 'Native process verification failed.' }
+      - name: Verify native update trust and staging
+        run: |
+          npm run test:update-native
+          if ($LASTEXITCODE -ne 0) { throw 'Native update verification failed.' }
+          npm run test:update-policy
+          if ($LASTEXITCODE -ne 0) { throw 'Installer exclusion policy failed.' }
+      - name: Audit locked native dependencies
+        run: |
+          cargo install cargo-audit --locked --version 0.22.2
+          if ($LASTEXITCODE -ne 0) { throw 'Native audit tool unavailable.' }
+          cargo audit --file native/assist/Cargo.lock --deny warnings
+          if ($LASTEXITCODE -ne 0) { throw 'Native dependency audit failed.' }
+          cargo audit --file native/update/Cargo.lock --deny warnings
+          if ($LASTEXITCODE -ne 0) { throw 'Update helper dependency audit failed.' }
+      - name: Run tests
+        run: npm run check
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+      - name: Build Fireband manager from source
+        run: npm run build:manager
+      - name: Build Windows installer
+        run: npm run package:win
+      - name: Verify packaged controls and permission boundaries
+        run: |
+          npm run verify:update-package
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged update source verification failed.' }
+          npm run verify:assist-package
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged native integrity verification failed.' }
+          $env:PALISADE_WINDOW_SMOKE_ASAR = (Resolve-Path out/win-unpacked/resources/app.asar).Path
+          try {
+            npm run test:window-controls
+            if ($LASTEXITCODE -ne 0) { throw 'Packaged Electron checks failed.' }
+            npm run test:assist-capture
+            if ($LASTEXITCODE -ne 0) { throw 'Isolated capture component checks failed.' }
+            npm run test:assist-peer
+            if ($LASTEXITCODE -ne 0) { throw 'Owned remote input transport checks failed.' }
+          } finally { Remove-Item Env:PALISADE_WINDOW_SMOKE_ASAR -ErrorAction SilentlyContinue }
+      - name: Record exact Windows candidate hashes
+        run: |
+          $app = Get-Content package.json -Raw | ConvertFrom-Json
+          $installer = "out/Fireband-Setup-$($app.version)-x64.exe"
+          $resources = 'out/win-unpacked/resources'
+          $digest = { param($file) (Get-FileHash -LiteralPath $file -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant() }
+          $report = [ordered]@{
+            windowsCommit = $env:GITHUB_SHA
+            applicationVersion = $app.version
+            electronVersion = $app.devDependencies.electron
+            osVersion = [System.Environment]::OSVersion.Version.ToString()
+            architecture = [System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString()
+            installerSha256 = & $digest $installer
+            archiveSha256 = & $digest "$resources/app.asar"
+            helperSha256 = & $digest "$resources/assist/Palisade-Assist.exe"
+            manifestSha256 = & $digest 'tests/fixtures/assist-interop-manifest.json'
+          } | ConvertTo-Json
+          $report | Set-Content -LiteralPath 'out/assist-candidate-sha256.json' -Encoding utf8
+          Write-Output $report
+      - name: Upload installer and UI evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: fireband-windows-${{ github.sha }}
+          path: |
+            out/Fireband-Setup-*.exe
+            out/settings-ux/*.png
+            out/settings-ux-result.json
+            out/assist-candidate-sha256.json
+          if-no-files-found: error
+          retention-days: 14
