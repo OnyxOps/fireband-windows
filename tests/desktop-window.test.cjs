@@ -160,6 +160,9 @@ test('tray close stays silent, explicit notification click restores the app, and
   const prompts = [], openedSections = []; let manualChecks = 0;
   const remote = Object.assign(new EventEmitter(), { isDestroyed: () => false, getURL: () => 'https://chat.fireband.app/', setWindowOpenHandler() {}, loadURL: async () => {}, reload() { reloaded++; }, focus: () => focused++ });
   const window = Object.assign(new EventEmitter(), { getContentSize: () => [1000, 700], hide: () => hidden++, show: () => shown++, focus() {}, isMinimized: () => false, isDestroyed: () => false });
+  let minimized = false, restores = 0;
+  window.isMinimized = () => minimized;
+  window.restore = () => { minimized = false; restores++; };
   let flushCookies, storageFlushed = false;
   const cookies = new Promise(resolve => { flushCookies = resolve; });
   const profile = { webRequest: { onBeforeRequest() {} }, setPermissionRequestHandler(fn) { this.request = fn; }, setPermissionCheckHandler(fn) { this.check = fn; }, setDevicePermissionHandler() {}, setDisplayMediaRequestHandler(fn) { this.display = fn; },
@@ -247,7 +250,17 @@ test('tray close stays silent, explicit notification click restores the app, and
   window.emit('close', { preventDefault: () => { prevented = true; } });
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(prevented, true); assert.equal(hidden, 1); assert.equal(notices.length, 0);
-  window.emit('minimize'); assert.equal(hidden, 2); assert.equal(notices.length, 0);
+  minimized = true;
+  window.emit('minimize');
+  assert.equal(hidden, 1, 'taskbar minimization never hides Fireband in the tray');
+  assert.equal(notices.length, 0);
+  for (const event of ['second-instance', 'activate']) {
+    minimized = true;
+    const before = restores;
+    app.emit(event);
+    assert.equal(restores, before + 1, event);
+    assert.equal(minimized, false, event);
+  }
   deviceAction('notification-test'); await new Promise(resolve => setImmediate(resolve));
   assert.equal(notices.length, 1);
   const shownBeforeNotice = shown, focusedBeforeNotice = focused;

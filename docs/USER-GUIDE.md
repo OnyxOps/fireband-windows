@@ -78,7 +78,7 @@ The original test executable must be replaced manually with v0.2.2. The new sign
 
 Windows notification settings and your Palisade channel preferences both affect notifications. Experimental voice requires microphone permission in Windows and voice support on the Palisade service. Camera and screen capture are not enabled in this client.
 
-New profiles keep Palisade running in the tray when the window is minimized or closed. Existing saved preferences are respected. Change **Keep Palisade in the system tray** under **Settings > General** to change this behavior. Use **Quit Palisade** or Ctrl+Q to exit completely.
+New profiles keep Fireband running in the tray when the window is closed. Minimizing keeps the window on the Windows taskbar. Existing saved preferences are respected. Change **Keep Palisade in the system tray** under **Settings > General** to change this behavior. Use **Quit Palisade** or Ctrl+Q to exit completely.
 
 ## When Palisade closes unexpectedly
 
@@ -103,7 +103,7 @@ If an update fails verification, the current version stays installed. Do not byp
 
 If a Matrix decryption or device verification problem occurs, use Palisade's Security Center and recovery process before clearing local app data.
 
-The tray preference survives restarts and applies both to minimizing and closing the window. Enable **Open Palisade when Windows starts** in **Settings > General** to start with Windows; it is off by default. **About & support** shows the installed version and build information. Standard edit shortcuts and Ctrl+R work in the app; reload asks for confirmation. Alt+F4 closes to the tray when that preference is enabled; Ctrl+Q exits. The desktop observer converts increases in the hosted app’s unread counts into generic native notifications, subject to Windows settings.
+The close-to-tray preference survives restarts. Click the taskbar icon to restore a minimized window, or the tray icon to reopen a window you closed to the tray. Enable **Open Palisade when Windows starts** in **Settings > General** to start with Windows; it is off by default. **About & support** shows the installed version and build information. Standard edit shortcuts and Ctrl+R work in the app; reload asks for confirmation. Alt+F4 closes to the tray when that preference is enabled; Ctrl+Q exits. The desktop observer converts increases in the hosted app’s unread counts into generic native notifications, subject to Windows settings.
 
 If the manager cannot open, Palisade reports the failure and stays running. Use the official manager to recover. Do not clear the profile to fix an update.
 

@@ -107,13 +107,7 @@ if (!app.requestSingleInstanceLock()) {
     // Diagnostics are optional: Fireband starts without them.
     diagnostics = null;
   }
-  app.on('second-instance', () => {
-    if (!window) return;
-    window.show();
-    if (window.isMinimized()) window.restore();
-    window.focus();
-    mainContents?.focus();
-  });
+  app.on('second-instance', openWindow);
 
   installQuitBarrier(app, {
     prepare: async reason => {
@@ -197,9 +191,7 @@ if (!app.requestSingleInstanceLock()) {
     updaterController.start();
   });
 
-  app.on('activate', () => {
-    if (window) window.show();
-  });
+  app.on('activate', openWindow);
 
   app.on('window-all-closed', () => {
     if (!keepRunningInTray) app.quit();
@@ -393,9 +385,6 @@ function createMainWindow(profile, startupVerified) {
       }).catch(() => {});
     }
   });
-  window.on('minimize', () => {
-    if (keepRunningInTray) hideToTray();
-  });
   window.on('close', (event) => {
     if (!quitting) {
       event.preventDefault();
@@ -490,7 +479,7 @@ function createTray() {
 
 function trayPreferenceItem() {
   return {
-  label: 'Minimize and close to tray',
+  label: 'Close to system tray',
   type: 'checkbox',
   checked: keepRunningInTray,
   click: (item) => {

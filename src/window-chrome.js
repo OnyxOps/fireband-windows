@@ -145,7 +145,7 @@ if (controls) {
     loginUnavailable.hidden = state.loginAvailable;
     if (state.buildKind === 'msix') loginUnavailable.textContent = 'Launch at sign-in is unavailable in this test package.';
     document.getElementById('close-behavior').textContent = state.keepRunningInTray
-      ? 'Close and Minimize hide the window in the system tray. To exit completely, choose Quit Fireband from the tray menu.'
+      ? 'Close hides Fireband in the system tray. Minimize keeps it on the taskbar. To exit completely, choose Quit Fireband from the tray menu.'
       : 'Close exits Fireband after assistance cleanup and profile saving. Minimize keeps it on the taskbar.';
     document.getElementById('device-version').textContent = state.version;
     document.getElementById('installed-version').textContent = state.version;
