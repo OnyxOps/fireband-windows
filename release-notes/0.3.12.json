@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "version": "0.3.12",
+  "locale": "en",
+  "title": "Fireband Voice Engine and Windows taskbar",
+  "summary": "Fireband calls use RNNoise by default when noise suppression is enabled.",
+  "sections": [
+    {
+      "category": "new",
+      "items": [
+        "RNNoise filters background noise on your device. Try it in Voice settings under Test microphone."
+      ]
+    },
+    {
+      "category": "fixed",
+      "items": [
+        "Minimizing Fireband keeps its button on the Windows taskbar."
+      ]
+    }
+  ],
+  "compatibility": [
+    "Windows 10 and 11 on x64."
+  ]
+}
