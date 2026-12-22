@@ -291,7 +291,7 @@ app
         );
         assert.equal(
           await contents.executeJavaScript(
-            'nativeEvents.some(event=>event.event==="capture.status"&&event.operation==="capture_bridge_fixture"&&event.state==="stopped")',
+            'nativeEvents.some(event=>event.event==="capture.status"&&event.operation==="capture_bridge_fixture"&&event.state==="failed"&&event.reason==="source-lost")',
           ),
           true,
         );

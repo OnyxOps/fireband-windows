@@ -65,7 +65,7 @@ async function fixture({ label = 'control', nativeWait = false, cleanupWait = fa
     onPacket: async (text, signal) => { packetSignal = signal; received.push(text); if (stallPacket) await packetWork; assert.equal(typeof signal.aborted, 'boolean'); },
     onCandidate: candidate => run(`fixture.add(${script(candidate)})`),
     onClosed: why => { closed = true; reason = why; if (cleanupWait) return cleanup; } });
-  const ownedWindow = BrowserWindow.getAllWindows().find(value => value !== helper && value.getTitle() === 'Palisade Assist input transport');
+  const ownedWindow = BrowserWindow.getAllWindows().find(value => value !== helper && value.getTitle() === 'Fireband Assist input transport');
   assert.ok(ownedWindow);
   const isolation = await ownedWindow.webContents.executeJavaScript(`({node:typeof require,ipc:typeof ipcRenderer,bridge:typeof palisadeAssistNative,privatePeer:typeof peer})`);
   assert.deepEqual(isolation, { node: 'undefined', ipc: 'undefined', bridge: 'undefined', privatePeer: 'undefined' });
