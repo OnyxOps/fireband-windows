@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "0.3.13",
+  "locale": "en",
+  "title": "Clearer Windows screen sharing errors",
+  "summary": "Fireband reports when Windows screen sharing cannot start or loses the selected source.",
+  "sections": [
+    {
+      "category": "fixed",
+      "items": [
+        "Show an error when the Windows screen picker or capture fails, or the selected source disappears.",
+        "Close the picker without an error when you cancel."
+      ]
+    }
+  ],
+  "compatibility": [
+    "Windows 10 and 11 on x64. Use Share with Fireband for Windows in a connected voice channel."
+  ]
+}
