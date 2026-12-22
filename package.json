@@ -1,7 +1,7 @@
 {
   "name": "@onyxops/fireband-desktop",
   "private": true,
-  "version": "0.3.12",
+  "version": "0.3.13",
   "description": "Fireband for Windows",
   "author": "Onyx Operations Group",
   "license": "Apache-2.0",
