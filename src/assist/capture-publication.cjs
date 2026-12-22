@@ -27,13 +27,18 @@ function createCapturePublication({
         ["ended", "unavailable"].includes(state) &&
         active &&
         operation === active.id
-      )
-        void Promise.resolve(finish(active, "stopped", "source-lost")).catch(() => {});
+      ) {
+        const picking = active.state === "picking";
+        const outcome = state !== "unavailable" && picking ? "cancelled" : "failed";
+        const reason = state === "unavailable" ? "error" : picking ? "local-stop" : "source-lost";
+        void Promise.resolve(finish(active, outcome, reason)).catch(() => {});
+      }
     },
   });
   function finish(operation, state, reason) {
     if (active !== operation || operation.ended) return false;
     operation.ended = true;
+    operation.failed = state === "failed";
     active = null;
     onCaptureState('stopping');
     operation.scope.signal.removeEventListener("abort", operation.abort);
@@ -132,11 +137,17 @@ function createCapturePublication({
         });
         return { operation: operation.id };
       } catch (error) {
-        if (active === operation)
-          await finish(operation, "cancelled", "picker-cancelled");
-        throw error instanceof NativeBridgeError
-          ? error
-          : new NativeBridgeError("cancelled");
+        if (operation.failed) fail("capture-unavailable");
+        const code = error instanceof NativeBridgeError ? error.code : "capture-unavailable";
+        const cancelled = code === "cancelled" || scope.signal.aborted || active !== operation;
+        if (active === operation) {
+          await finish(
+            operation,
+            cancelled ? "cancelled" : "failed",
+            cancelled ? "picker-cancelled" : code === "consent-denied" ? "denied" : "error",
+          );
+        }
+        fail(cancelled ? "cancelled" : code);
       }
     }
     if (
@@ -174,7 +185,7 @@ function createCapturePublication({
     return {};
   }
   function stop(reason = "local-stop") {
-    if (active) return finish(active, "stopped", reason);
+    if (active) return finish(active, reason === "source-lost" ? "failed" : "stopped", reason);
     if (settling.size) return Promise.all([...settling]);
   }
   function dispose() {

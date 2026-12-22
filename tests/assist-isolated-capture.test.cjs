@@ -56,6 +56,7 @@ function fixture(enumerate, start, onSelect) {
       if (name === './source-picker.cjs') return {};
       if (name === './local-video-hop.cjs') return { createLocalVideoHop: () => hop };
       if (name === './capture.cjs') return require('../src/assist/capture.cjs');
+      if (name === './native-protocol.cjs') return require('../src/assist/native-protocol.cjs');
       return require('../src/security-policy.cjs');
     },
   };
@@ -96,6 +97,17 @@ test('native source refusal never creates a media path', async () => {
   await assert.rejects(h.capture.request(), /Native refusal/);
   assert.equal(h.starts(), 0);
   h.capture.dispose();
+});
+test('no available sources and a disappeared selection fail without opening media', async () => {
+  for (const enumerate of [async () => [], (() => {
+    let reads = 0;
+    return async () => reads++ === 0 ? sources : [];
+  })()]) {
+    const h = fixture(enumerate);
+    await assert.rejects(h.capture.request(), { code: 'capture-unavailable' });
+    assert.equal(h.starts(), 0);
+    h.capture.dispose();
+  }
 });
 test('cancelled hung enumeration settles promptly and its timer cannot stop a successor', async () => {
   const old = deferred();

@@ -129,6 +129,7 @@ test("publication binds one tentative SID to the native source and revokes child
   assert.deepEqual(t.order, ["revoke", "source-stop"]);
   assert.equal(t.invalidated[0].trackSid, "TR_fixture01");
   assert.equal(scope.events.at(-1).reason, "source-lost");
+  assert.equal(scope.events.at(-1).state, "failed");
   await assert.rejects(t.start(), (error) => error.code === "stale-operation");
   t.publication.dispose();
 });
@@ -181,6 +182,56 @@ test("disabled, busy, pre-aborted and unsupported calls do not select a source",
   assert.equal(t.starts.length, 1);
   t.publication.dispose();
 });
+test("provider failure is visible and releases the source instead of looking like a picker dismissal", async () => {
+  const t = setup();
+  const scope = t.makeScope();
+  t.request(async () => { throw Error("provider failed"); });
+  await assert.rejects(t.start("capture_failed_01", scope), { code: "capture-unavailable" });
+  assert.equal(scope.events.at(-1).state, "failed");
+  assert.equal(scope.events.at(-1).reason, "error");
+  assert.deepEqual(t.order, ["revoke", "source-stop"]);
+  t.publication.dispose();
+});
+
+test("a real picker dismissal still ends without a failure", async () => {
+  const t = setup();
+  const scope = t.makeScope();
+  t.request(async () => { throw new NativeBridgeError("cancelled"); });
+  await assert.rejects(t.start("capture_dismissed_01", scope), { code: "cancelled" });
+  assert.equal(scope.events.at(-1).state, "cancelled");
+  assert.equal(scope.events.at(-1).reason, "picker-cancelled");
+  t.publication.dispose();
+});
+
+test("display topology loss reports a failed share to the page", async () => {
+  const t = setup();
+  const { scope } = await t.start();
+  await t.publication.stop("source-lost");
+  assert.equal(scope.events.at(-1).state, "failed");
+  assert.equal(scope.events.at(-1).reason, "source-lost");
+  assert.equal(t.stopped(), 1);
+  t.publication.dispose();
+});
+
+test("a provider error event during startup survives teardown and a late rejection", async () => {
+  const t = setup();
+  const old = deferred();
+  const scope = t.makeScope();
+  t.request(async () => {
+    await old.promise;
+    throw new NativeBridgeError("cancelled");
+  });
+  const pending = t.start("capture_hop_failed_01", scope);
+  await turn();
+  t.emit("unavailable", "capture_hop_failed_01");
+  old.resolve();
+  await assert.rejects(pending, { code: "capture-unavailable" });
+  assert.equal(scope.events.at(-1).state, "failed");
+  assert.equal(scope.events.at(-1).reason, "error");
+  assert.equal(t.stopped(), 1);
+  t.publication.dispose();
+});
+
 test("revocation failure latches capture unavailable and invokes global fail-closed cleanup", async () => {
   let fatal = 0;
   const t = setup({

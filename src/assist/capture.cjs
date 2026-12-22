@@ -1,7 +1,7 @@
 'use strict';
 const { isPalisadeUrl } = require('../security-policy.cjs');
 const SOURCE_ID = /^(?:screen|window):\d+:\d+$/;
-async function selectCaptureSource({ enumerate, choose, parent, signal, permitted }) {
+async function selectCaptureSource({ enumerate, choose, parent, signal, permitted, onUnavailable = () => {} }) {
   const live = () => !signal.aborted && permitted();
   if (!live()) return null;
   const sources = (
@@ -14,6 +14,10 @@ async function selectCaptureSource({ enumerate, choose, parent, signal, permitte
     .filter((source) => SOURCE_ID.test(source.id))
     .slice(0, 100);
   if (!live()) return null;
+  if (!sources.length) {
+    onUnavailable();
+    return null;
+  }
   const selection = await choose(sources, { parent, signal });
   if (!live() || !selection || !sources.some((source) => source.id === selection)) return null;
   const current = await enumerate({
@@ -22,12 +26,11 @@ async function selectCaptureSource({ enumerate, choose, parent, signal, permitte
     fetchWindowIcons: false,
   });
   const selected = current.find((source) => source.id === selection);
-  if (
-    !live() ||
-    !selected ||
-    selected.name !== sources.find((source) => source.id === selection).name
-  )
+  if (!live()) return null;
+  if (!selected || selected.name !== sources.find((source) => source.id === selection).name) {
+    onUnavailable();
     return null;
+  }
   return selected;
 }
 function createCaptureController({

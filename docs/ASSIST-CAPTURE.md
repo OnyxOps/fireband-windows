@@ -1,5 +1,12 @@
 # Isolated Windows capture
 
+Use **Share with Fireband for Windows** in a connected voice channel when the desktop
+endpoint is available. Pick a screen or window and confirm the selection in Windows.
+If capture cannot start, Fireband reports an error. Dismissing the picker cancels
+without an error. Use **Stop Windows sharing** in the call or **Stop sharing** in
+the Fireband tray menu to end capture. Keep Fireband visible while sharing.
+See the [screen sharing web handoff](FIREBAND-SCREEN-SHARING-HANDOFF.md) for the remaining work.
+
 Status: **Experimental**. Public builds remain inactive. The explicit isolated
 qualification build now connects the canonical native bridge to the existing
 provider/picker and native source verification. This has not been qualified for

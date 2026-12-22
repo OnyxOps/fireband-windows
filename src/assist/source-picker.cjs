@@ -5,7 +5,7 @@ const { installControlsProtocol } = require('../desktop-window.cjs');
 const URL = 'palisade-controls://app/assist-picker.html';
 function chooseSource(sources, { parent, signal }) {
   if (signal.aborted || !sources.length) return Promise.resolve(null);
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
     const picker = new BrowserWindow({ parent, modal: true, width: 760, height: 580, minWidth: 480, minHeight: 420,
       show: false, title: 'Share a screen or window', autoHideMenuBar: true, backgroundColor: '#141a23',
       webPreferences: { partition: 'palisade-assist-picker', sandbox: true, contextIsolation: true,
@@ -14,13 +14,15 @@ function chooseSource(sources, { parent, signal }) {
     const contents = picker.webContents;
     installControlsProtocol(contents.session);
     let settled = false;
-    const finish = id => {
+    const finish = (id, error) => {
       if (settled) return; settled = true;
       signal.removeEventListener('abort', cancel); ipcMain.removeListener('palisade:assist-pick', receive);
       if (!picker.isDestroyed()) picker.destroy();
-      resolve(id);
+      if (error) reject(error);
+      else resolve(id);
     };
     const cancel = () => finish(null);
+    const unavailable = () => finish(null, Error('The screen sharing picker could not open'));
     const receive = (event, value) => {
       if (event.sender !== contents || event.senderFrame !== contents.mainFrame ||
           event.senderFrame?.url !== URL || contents.getURL() !== URL) return;
@@ -41,8 +43,8 @@ function chooseSource(sources, { parent, signal }) {
         thumbnail: source.thumbnail.isEmpty() ? '' : source.thumbnail.toDataURL() })));
       picker.show();
     });
-    picker.once('closed', cancel); contents.once('did-fail-load', cancel);
-    void picker.loadURL(URL).catch(cancel);
+    picker.once('closed', cancel); contents.once('did-fail-load', unavailable);
+    void picker.loadURL(URL).catch(unavailable);
   });
 }
 module.exports = { chooseSource };

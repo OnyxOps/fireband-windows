@@ -4,6 +4,7 @@ const { isPalisadeUrl } = require('../security-policy.cjs');
 const { selectCaptureSource } = require('./capture.cjs');
 const { chooseSource } = require('./source-picker.cjs');
 const { createLocalVideoHop } = require('./local-video-hop.cjs');
+const { NativeBridgeError } = require('./native-protocol.cjs');
 // Trusted-main component; a negotiated page adapter is a separate integration gate.
 function createIsolatedCapture({
   getContents,
@@ -67,7 +68,8 @@ function createIsolatedCapture({
   consumer.on('destroyed', stop);
   for (const event of ['hide', 'minimize', 'closed']) parent.on(event, stop);
   async function request({ publicOperation = null } = {}) {
-    if (!allowed() || pending || hop.busy()) throw Error('Capture selection unavailable');
+    if (!allowed()) throw new NativeBridgeError('capture-unavailable');
+    if (pending || hop.busy()) throw new NativeBridgeError('busy');
     const abort = new AbortController(),
       generation = epoch,
       frame = consumer.mainFrame;
@@ -88,7 +90,7 @@ function createIsolatedCapture({
     operation.timer.unref?.();
     let cancel;
     const cancelled = new Promise((_resolve, reject) => {
-      cancel = () => reject(Error('Capture selection cancelled'));
+      cancel = () => reject(new NativeBridgeError('cancelled'));
       abort.signal.addEventListener('abort', cancel, { once: true });
     });
     try {
@@ -99,14 +101,15 @@ function createIsolatedCapture({
           parent,
           signal: abort.signal,
           permitted,
+          onUnavailable: () => { throw new NativeBridgeError('capture-unavailable'); },
         });
-        if (!selected || !permitted()) throw Error('Capture selection cancelled');
+        if (!selected || !permitted()) throw new NativeBridgeError('cancelled');
         await onSelect(selected, { publicOperation });
-        if (!permitted()) throw Error('Capture selection cancelled');
+        if (!permitted()) throw new NativeBridgeError('cancelled');
         const stream = await hop.start({ kind: 'desktop', id: selected.id }, { publicOperation });
         if (!permitted()) {
           // stop() already invalidated this hop. Late completion must not stop a successor.
-          throw Error('Capture selection cancelled');
+          throw new NativeBridgeError('cancelled');
         }
         source = Object.freeze({
           operation: stream.operation,
