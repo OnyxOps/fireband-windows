@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "0.3.11",
+  "locale": "en",
+  "title": "Windows shutdown recovery",
+  "summary": "Fireband opens without a false crash warning after a normal Windows shutdown.",
+  "sections": [
+    {
+      "category": "fixed",
+      "items": [
+        "Recognize Windows shutdown, restart, and sign-out as normal exits.",
+        "Keep a single unclean exit in local diagnostics without interrupting startup."
+      ]
+    }
+  ],
+  "compatibility": [
+    "Windows 10 and 11 on x64."
+  ]
+}

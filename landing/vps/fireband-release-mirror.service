@@ -1,0 +1,22 @@
+[Unit]
+Description=Mirror the latest stable Fireband Windows Manager
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=fireband-mirror
+Group=fireband-mirror
+StateDirectory=fireband-release-mirror
+StateDirectoryMode=0755
+ExecStart=/usr/bin/python3 /usr/local/libexec/fireband-mirror-release.py
+TimeoutStartSec=10min
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes

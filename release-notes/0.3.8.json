@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "version": "0.3.8",
+  "locale": "en",
+  "title": "Fireband Chat and silent Windows setup",
+  "summary": "The Windows app now opens Fireband Chat directly, and setup runs silently by default.",
+  "sections": [
+    {
+      "category": "fixed",
+      "items": [
+        "Open the chat service when starting Fireband for Windows.",
+        "Run the Windows setup engine without a wizard. Windows may prompt for administrator permission."
+      ]
+    }
+  ],
+  "compatibility": [
+    "Windows 10 and 11 on x64. If prompted, sign in on the new chat address."
+  ]
+}

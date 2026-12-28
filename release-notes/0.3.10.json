@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "version": "0.3.10",
+  "locale": "en",
+  "title": "Clipboard copying on Windows",
+  "summary": "Fireband copy buttons can now write text to the clipboard in the desktop app.",
+  "sections": [
+    {
+      "category": "fixed",
+      "items": ["Allow copying invite links, message links, IDs and other text from Fireband Chat."]
+    }
+  ],
+  "compatibility": ["Windows 10 and 11 on x64."]
+}
