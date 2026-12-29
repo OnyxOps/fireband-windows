@@ -6,8 +6,8 @@ The signed changelog and Manager source integration were verified at
 verified at `87dd2910be3ca59a82fd523abb9c0fa14ded086e`. The linked Windows
 workflows completed successfully.
 
-- [Changelog workflow](https://github.com/OnyxOps/fireband-windows/actions/runs/42878783181)
-- [Native verification foundation workflow](https://github.com/OnyxOps/fireband-windows/actions/runs/42888442126)
+- [Changelog workflow](https://github.com/cortezdemartino/palisade-windows/actions/runs/42878783181)
+- [Native verification foundation workflow](https://github.com/cortezdemartino/palisade-windows/actions/runs/42888442126)
 
 The integrated v0.3.4 candidate passed 222 application tests and syntax
 checks with Node 22.23.4 on Windows x64. The native updater passed strict

@@ -1,7 +1,7 @@
 # Native parent-loss launch policy and exact-process verification
 
 Starting revision: `ab94c6fda59d37e94c47ae18cbd21d4f519c6372`.
-That candidate's Windows CI [42617329627](https://github.com/OnyxOps/fireband-windows/actions/runs/42617329627)
+That candidate's Windows CI [42617329627](https://github.com/cortezdemartino/palisade-windows/actions/runs/42617329627)
 failed its native process step: 24 of 25 process groups passed; the parent-loss test
 reported PID 504 still present after four seconds. Native formatting/Clippy and
 120 tests per configuration had passed. Later CI stages did not run.

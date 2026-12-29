@@ -1,8 +1,8 @@
 # Native updater boundary
 
-The v0.3.4 development candidate stages updates from the desktop. It uses a
-small Windows helper for offline verification and installation after a safe
-exit. Update Manager is available for manual repair. See the
+Fireband stages updates from the desktop app. It uses a small Windows helper for
+offline verification and installation after a safe exit. This has shipped since
+Palisade 0.3.4 and in every Fireband release. Update Manager is available for manual repair. See the
 [installed-upgrade procedure](U1-INSTALLED-UPGRADE.md) for the remaining qualification.
 
 ## Implemented trust
@@ -24,7 +24,7 @@ Windows signals exit of the exact installer process.
 ## Private staging and directory roles
 
 The new staging namespace is the Windows-known LocalAppData folder followed by
-`Palisade-Updates-v1` and a validated random UUID v4. It is separate from the roaming
+`Fireband-Updates-v1` and a validated random UUID v4. It is separate from the roaming
 Electron account/session profile and the Assist identity store. Existing user data
 is not moved. Both updater-owned levels require a protected, inheritable DACL
 containing only the current user and SYSTEM with full access and the intended
@@ -63,7 +63,7 @@ explicit hostile-owner exclusion rather than claiming stronger protection.
 The parent authenticator checks the OS-reported creator PID, retains its
 exact process handle, rejects PID reuse through creation times, requires the same
 unelevated user and nonzero interactive Windows session, checks private pipe owner
-PIDs, and validates the Palisade image's product/company and compiled version.
+PIDs, and validates the Fireband image's product/company (the older Palisade label is still accepted) and compiled version.
 The retained image lock is released only after the exact parent process exits.
 
 App Paths corroborates the image by file identity. It does not decide installation
@@ -89,7 +89,7 @@ release digest before downloading, and publishes the installer only after both
 hashes and size match. Native inspection checks them again, including the PE
 product identity. A downloaded stage can be reverified offline for display.
 
-At a requested restart the desktop re-fetches the current signed release and
+At a requested restart, or at launch after an automatic download, the desktop re-fetches the current signed release and
 matches the exact digest. It waits for the shared Assist cleanup barrier and
 profile save, including the awaited cookie store flush, before starting the
 verified staged copy of the helper. A matching
@@ -101,15 +101,15 @@ publisher checks still apply.
 
 The helper and installer share a product-wide exclusion object across Windows
 sessions. The installer holds it through exit and consumes a one-use permit
-before proceeding. The installer refuses when a Palisade process is running.
+before proceeding. The installer refuses when a Fireband process (`Palisade.exe`) is running.
 The assisted installer also runs this check in the elevated NSIS inner process
 during initialization, where the builder skips its install-section check.
 The desktop checks for this exclusion before starting a window or admitting
 Assist. If the helper integrity or status check fails, built-in installation
-and Assist capture are unavailable for that launch.
+and Assist are unavailable for that launch.
 
 The helper checks the installed executable version after a successful exit and
-reopens Palisade. The next launch confirms the version that actually runs. Local
+reopens Fireband. The next launch confirms the version that actually runs. Local
 receipts support diagnosis and carry no installation authority. When a receipt
 is lost or a restart is interrupted, the desktop re-verifies saved bytes and
 requires a fresh restart authorization. Once commit has been sent, an
@@ -122,9 +122,10 @@ A failed NSIS run can leave mixed application files. Use the official Update
 Manager to inspect and repair the installation without clearing the profile.
 If Windows reports launch success without an installer process handle, the
 helper keeps the verified files and exclusion until Windows restarts. The
-published v0.3.3 installer and uninstaller predate the no-force policy. The
+Palisade v0.3.3 installer and uninstaller predate the no-force policy. The
 first manual upgrade from that version is a separate compatibility case.
 
 Successful installed-parent authentication, an actual NSIS upgrade, UAC
 cancellation, post-install relaunch and authenticated profile preservation
-remain Not Verified on an installed test system.
+have no recorded test on an installed system
+([issue 14](https://github.com/OnyxOps/fireband-windows/issues/14)).

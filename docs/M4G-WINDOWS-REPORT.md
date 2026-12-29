@@ -1,5 +1,11 @@
 # M4G-WINDOWS-FULL implementation report
 
+> **Dated engineering record.** Where this page says Assist is inactive, disabled or not
+> connected in production, it describes the build of its own date. Every published Fireband
+> release, from 0.3.7 on, runs the native Assist helper with screen sharing and approved mouse
+> and keyboard control. Clipboard and file transfer stay out of release builds. Physical testing
+> and independent review are still open. See [current status](STATUS.md#assist).
+
 Checkpoint: October 28, 2026. **Full Assist: Blocked.** Windows has reviewed, tested inactive components; the product is not release-ready. Companion source remains read-only.
 
 Current continuation starts at `7afbc26be921f12ec2b722b4948a2025d7434453` (Windows CI 40610053435 passed). The new [private native channel](ASSIST-LIVE-CHANNEL.md) implements bounded typed framing, independent urgent cancellation/liveness and lifecycle registration before spawn. Matching channel-only proof plus actual clean exit is required. It has no native runtime or resource authority. Runtime cleanup, crash-surviving descendants, guarded consent and source/signing/peer/resource wiring remain Windows work. Latest companion inspected: `82ac7de4ec2bbd5cc2fd48f3d15dbde6ea5fd375`; docs/50's initial text/file/relay/safety/cleanup handoff is now available for integration. Images, sync, resume and drag/drop remain explicitly unsupported there and open in the complete feature ledger. Current executed evidence is in TEST-RESULTS.md.

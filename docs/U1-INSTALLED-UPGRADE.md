@@ -1,7 +1,9 @@
 # Qualifying the built-in updater on Windows
 
-Status: Not Verified. Use a disposable Windows 10 or 11 x64 VM with snapshots,
-two Windows user sessions and an isolated Palisade test account. Keep the
+Status: no recorded run. Written for the Palisade 0.3.4 candidate; for a run now, use the
+current release as the baseline, a higher test version as the target, and the
+`Fireband-Setup` file name. Use a disposable Windows 10 or 11 x64 VM with snapshots,
+two Windows user sessions and an isolated Fireband test account. Keep the
 production signing key and personal installation outside this procedure.
 
 1. Record the exact v0.3.4 candidate commit and snapshot the VM. Save two
@@ -57,6 +59,6 @@ production signing key and personal installation outside this procedure.
 
 Record Windows build, commit, scope, installer hashes, steps run and outcomes.
 Keep these test builds and fixture keys out of production release workflows.
-Close [Windows #8](https://github.com/OnyxOps/fireband-windows/issues/8)
+Record the result in [issue 14](https://github.com/OnyxOps/fireband-windows/issues/14)
 after a signed upgrade succeeds with the same profile and without launching
 Manager. Retain the bundled recovery dependency until that result is recorded.

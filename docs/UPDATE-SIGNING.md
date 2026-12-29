@@ -1,12 +1,14 @@
 # Update signing and key recovery
 
+**Current key:** Fireband's Ed25519 key with the fingerprint `47eb3170…0685e`, in every release since 0.3.7. See [Fireband Windows trust bootstrap](#fireband-windows-trust-bootstrap). The sections about 0.2.x describe Palisade's earlier keys.
+
 U1 also requires a separately signed `release-notes-v1.json` sidecar referencing
 the exact v3 installer payload. The release verifier refuses missing or invalid
 notes before publication. Author and validate the version-matched draft before
 packaging; see [the format and editorial workflow](RELEASE-NOTES-FORMAT.md).
 No installer manifest schema, root key or installed transition floor is replaced.
 
-## Current trust and test-client bootstrap
+## Palisade 0.2.2 trust bootstrap (historical)
 
 On October 17, 2026, the keys embedded in the existing `v0.2.0` and `v0.2.1` GitHub tags were inspected. Both contain public-key fingerprint:
 
@@ -16,22 +18,22 @@ The authenticated release listing returned no release objects. The operator conf
 
 Version 0.2.2 therefore establishes a new trust anchor through that explicitly authorized manual test-client reinstall. It does not claim to authenticate a transition for the old executable. Do not distribute this bootstrap as an automatic update to any previously unknown old-key clients. If such clients are discovered, stop publication and arrange separately authenticated recovery for them.
 
-The new `assets/update-public-key.pem` is canonical Ed25519 SPKI PEM, derived from `C:\Users\azkar\palisade-update-public.pem`. Its SHA-256 fingerprint over SPKI DER is:
+At 0.2.2, `assets/update-public-key.pem` was canonical Ed25519 SPKI PEM with this SHA-256 fingerprint over SPKI DER:
 
 `59337b8e1ba2145ff688c6674f5c09c633cc9c2b80e8ee57eab82eded3eaa781`
 
-The matching PKCS#8 private PEM remains at `C:\Users\azkar\palisade-update-private.pem`. Only the public key is copied into the source and client. The signing scripts reject private-key paths inside the source tree, including resolved paths through symlinks. The installer packages an explicit public-file allowlist. Private keys are not release assets.
+The matching PKCS#8 private PEM stays outside the repository. Only the public key is copied into the source and client. The signing scripts reject private-key paths inside the source tree, including resolved paths through symlinks. The installer packages an explicit public-file allowlist. Private keys are not release assets.
 
-Install the locally built `out/Palisade-Setup-0.2.2-x64.exe` manually after inspecting its SHA-256 and the embedded public-key fingerprint. Keep the normal installation identity and browser profile. Do not clear application data to change update trust. The old test client cannot verify this bootstrap automatically. The local SHA256SUMS file is integrity evidence; verify its provenance independently when transferring the installer to another machine.
+For that bootstrap: install the locally built `out/Palisade-Setup-0.2.2-x64.exe` manually after inspecting its SHA-256 and the embedded public-key fingerprint. Keep the normal installation identity and browser profile. Do not clear application data to change update trust. The old test client cannot verify this bootstrap automatically. The local SHA256SUMS file is integrity evidence; verify its provenance independently when transferring the installer to another machine.
 
 ## Signing a release
 
 Keep offline backups of the private key with restricted access. Do not paste its contents into logs, issues or chat, and do not put it in the checkout, output directory or installer. Run from the repository root:
 
 ```powershell
-$env:PALISADE_UPDATE_PRIVATE_KEY_FILE = 'C:\Users\azkar\palisade-update-private.pem'
+$env:PALISADE_UPDATE_PRIVATE_KEY_FILE = 'C:\secure\fireband-update-private.pem'
 try {
-  node scripts/sign-release.cjs out/Palisade-Setup-0.2.2-x64.exe out
+  node scripts/sign-release.cjs out/Fireband-Setup-<version>-x64.exe out .manager/Fireband-Manager-<version>-x64.exe
   if ($LASTEXITCODE -ne 0) { throw 'Signing failed.' }
   node scripts/verify-release.cjs out
   if ($LASTEXITCODE -ne 0) { throw 'Artifact verification failed.' }
@@ -42,12 +44,14 @@ try {
 
 The signed v3 payload binds the stable version, exact installer filename, SHA-256, SHA-512, size, publication timestamp and exact HTTPS GitHub release-download URL. The updater reconstructs the same allowlisted URL; a signed arbitrary URL is still rejected. Metadata uses domain-separated canonical bytes and an Ed25519 signature. There is no unsigned fallback. Releases at or below the running version are never installed.
 
-Publish exactly these five assets under the matching version tag:
+Publish exactly these assets under the matching version tag:
 
-- `Palisade-Setup-<version>-x64.exe`
+- `Fireband-Setup-<version>-x64.exe`
 - `release.json`: original envelope and SHA-512 format
 - `release-v2.json`: SHA-256 format
 - `release-v3.json`: signed URL and authenticated transition chain
+- `release-notes-v1.json`: signed release notes
+- `Fireband-Manager-<version>-x64.exe`, a copy named `Fireband-Manager-x64.exe`, and `manager-update-v1.json`
 - `SHA256SUMS`
 
 The older formats support clients using the current bootstrap trust anchor and remain signed with that anchor during future rotations. They do not make the regenerated key trusted by the earlier old-key test executable. Version 0.2.2 requires v3 and does not fall back to a v1 or v2 envelope.
@@ -85,19 +89,23 @@ Recover through a separately authenticated installer distribution, such as a man
 
 Never suppress signature failures, permit a downgrade, disable TLS checks or use an unverified manifest as a recovery mechanism. Windows Authenticode protects the executable separately from the Ed25519 update metadata. Endpoint and PowerShell execution policies still apply.
 
-## Version 0.2.3 manager handoff
+## Version 0.2.3 manager handoff (historical)
+
+Since 0.3.4 the app installs routine updates itself, and the Manager is for first installation, replacement and repair.
 
 Version 0.2.3 delegates interactive update discovery and installation to the bundled, pinned manager. The manager verifies the root-signed compatibility manifest and installer digest; v2/v3 manifests and SHA256SUMS are also generated and verified by the release pipeline. The signing root is unchanged from 0.2.2. The client no longer schedules background checks itself. The manager dependency has a committed SHA-256 and length pin and is included as a separately named release asset, never as a signing credential. Review authenticated rotation compatibility with the manager before activating a successor key.
 
 ## Fireband Windows trust bootstrap
 
-Fireband Desktop 0.3.7 and Manager 1.0.3 now pin the Fireband Ed25519 public key. Its SHA-256 fingerprint over the SPKI DER is:
+Fireband Desktop 0.3.7 and Manager 1.0.3, and all later versions, pin the Fireband Ed25519 public key. Its SHA-256 fingerprint over the SPKI DER is:
 
 `47eb317044be785871acb65fe49182f7efb04f5076284c9c132d7d52fad0685e`
 
-The earlier fingerprints above describe historical builds. There is no signed transition from those keys to the Fireband key. Users must manually install the new Manager and use it to install the matching Fireband desktop build once. Subsequent releases signed by the new key can update those installations. Keep the private key outside the repository and out of release assets.
+The earlier fingerprints above describe historical builds. There is no signed transition from those keys to the Fireband key. Users must manually install the new Manager and use it to install the matching Fireband desktop build once. Releases signed by the new key can update those installations. One exception: 0.3.7 and 0.3.8 accept only the `Palisade-Setup` file name, last published with 0.3.9, so those two versions need one more Manager run. Keep the private key outside the repository and out of release assets.
 
 ## Windows publisher for new Fireband releases
+
+**Not in place yet.** The app, installer, Manager and helper programs in 0.3.13 carry no Authenticode signature, and earlier release notes say the same for their versions. [Issue 13](https://github.com/OnyxOps/fireband-windows/issues/13) tracks the choice of certificate. Until then the release workflow, which enforces this section, cannot publish.
 
 Use a trusted Authenticode code-signing certificate whose publisher name is exactly **Onyx Operations Group**. The protected GitHub release environment reads `WIN_CSC_LINK` and, for a password-protected file, `WIN_CSC_KEY_PASSWORD`. For a local Manager build, provide the Windows signing credentials before running `npm run build:manager` so the Manager pin captures the signed bytes.
 

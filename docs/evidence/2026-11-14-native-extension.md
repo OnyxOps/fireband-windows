@@ -1,7 +1,7 @@
 # Native extension and Profile 2 routing
 
 Starting revision: `fc2c6f013a2214421110686721c49a47f1751e57`.
-Its [exact-SHA Windows CI](https://github.com/OnyxOps/fireband-windows/actions/runs/43659693485)
+Its [exact-SHA Windows CI](https://github.com/cortezdemartino/palisade-windows/actions/runs/43659693485)
 passed, including native, process, installer, packaged isolation, capture and
 isolated DTLS checks. This clears the earlier peer checkpoint's CI prerequisite,
 not real Assist acceptance.

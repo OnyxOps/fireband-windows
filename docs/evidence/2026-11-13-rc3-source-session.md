@@ -158,7 +158,7 @@ security assertions are unchanged. Separate tests cover the retry boundary.
 
 ### Exact-SHA CI correction
 
-The [first pushed candidate's CI](https://github.com/OnyxOps/fireband-windows/actions/runs/43504865643)
+The [first pushed candidate's CI](https://github.com/cortezdemartino/palisade-windows/actions/runs/43504865643)
 failed at the custody test `late_unadopted_reply_closes_full_bundle_without_arm`.
 That test checked whether numeric handle slots were invalid after closure.
 Concurrent Windows tests can reuse those slots; that assertion does not identify

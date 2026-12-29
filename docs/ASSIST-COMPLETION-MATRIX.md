@@ -1,5 +1,11 @@
 # Assist master completion matrix
 
+> **Dated engineering record.** Where this page says Assist is inactive, disabled or not
+> connected in production, it describes the build of its own date. Every published Fireband
+> release, from 0.3.7 on, runs the native Assist helper with screen sharing and approved mouse
+> and keyboard control. Clipboard and file transfer stay out of release builds. Physical testing
+> and independent review are still open. See [current status](STATUS.md#assist).
+
 Campaign: M4G-ASSIST-FINAL-6. Windows baseline
 `ca983d074738d74bbe3388fc70578813e8421297`; latest companion inspected read-only at
 `84b379f730d13490dad2417b30065442152f0035`. Updated November 15, 2026.
@@ -52,7 +58,7 @@ names its limited evidence class; no row is Approved for release.
 | Relay-only connectivity | Integrated: native configuration; actual relay Not Verified | Purpose-signed endpoint-ice, private ordinary lane and native-only gateway config preserve relay-only policy; actual isolated TURN credentials/relay evidence still required, project-palisade#48 | Windows/operator |
 | Firefox qualification | Not Verified | Existing host limitations and project-palisade#49; no weakened browser security | Companion/operator |
 | Integrated independent review | Not Verified | Focused component reviews do not satisfy candidate-specific full-chain review, project-palisade#33 | Independent reviewer |
-| Candidate CI/package | Verified: ordinary disabled package at Phase 06 baseline | `00cfb2f` [Windows CI](https://github.com/OnyxOps/fireband-windows/actions/runs/47619423622). [Phase 07 candidate manifest](assist-final-8/07-candidate-manifest.md) | Windows |
+| Candidate CI/package | Verified: ordinary disabled package at Phase 06 baseline | `00cfb2f` [Windows CI](https://github.com/cortezdemartino/palisade-windows/actions/runs/47619423622). [Phase 07 candidate manifest](assist-final-8/07-candidate-manifest.md) | Windows |
 | Owner exact-candidate release approval | Not Verified | No full-feature approval and no release authorized by this brief | Owner |
 
 ## Next executable work

@@ -1,5 +1,11 @@
 # Windows Assist endpoint review packet
 
+> **Dated engineering record.** Where this page says Assist is inactive, disabled or not
+> connected in production, it describes the build of its own date. Every published Fireband
+> release, from 0.3.7 on, runs the native Assist helper with screen sharing and approved mouse
+> and keyboard control. Clipboard and file transfer stay out of release builds. Physical testing
+> and independent review are still open. See [current status](STATUS.md#assist).
+
 Status: **Owner architecture/scope approved; non-injecting guardian implemented and independently reviewed. Privileged input integration remains blocked.** The owner explicitly approved the proposed design on 2026-10-25, recorded in [project-palisade#33](https://github.com/cortezdemartino/project-palisade/issues/33#issuecomment-6399951819). The approved product amendment adds viewer/group requests, streamer invitations, per-session permissions and a duration up to two hours, all ending with the exact stream. See [stream-bound sessions](ASSIST-STREAM-SESSIONS.md). Do not request the same owner design approval again. Independent review and the compatible authoritative contract remain required before privileged input implementation. No native executor, service, input hook, named pipe, clipboard broker or filesystem broker is installed or listening.
 
 ## Proposed boundary
@@ -29,7 +35,7 @@ The owner has delegated routine technical decisions. Engineering owns selecting 
 
 `lease.cjs`: independent-verifier seam, exact binding, required original session deadline, live in-memory consent, 15-minute maximum, expiry timer, clock rollback/invalid-clock refusal, sequence/rate checks, terminal revocation and per-capability cancellation. In-process authority is invalidated before cancellation/cleanup; local stop during verification cannot reactivate the lease. `input-model.cjs`: content/source geometry and key/button release plans only. `data-model.cjs`: bounded payload/file metadata, authorization before source access, stream integrity and stalled/failing-stream cancellation only. None is imported by a production operation handler. The v1 bridge reports `nativeEndpoint: absent`, `localRevocation: false`, `emergencyStop: false`. These checks do not establish native input release, OS clipboard/filesystem protection or independent process crash recovery.
 
-`capture.cjs` and the trusted picker are component implementations behind a false build gate. Electron 44.7.2's permission ambiguity is a separate blocker in [Windows #3](https://github.com/OnyxOps/fireband-windows/issues/3). Do not enable capture or approve empty media lists to work around it. A renderer termination mechanism was exercised, but actual capture termination was not established through a safe permission path.
+`capture.cjs` and the trusted picker are component implementations behind a false build gate. Electron 44.7.2's permission ambiguity is a separate blocker in [Windows #3](https://github.com/cortezdemartino/palisade-windows/issues/3). Do not enable capture or approve empty media lists to work around it. A renderer termination mechanism was exercised, but actual capture termination was not established through a safe permission path.
 
 ## Review and verification procedure
 

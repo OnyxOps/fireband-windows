@@ -1,5 +1,11 @@
 # Complete Windows Assist delivery plan
 
+> **Dated engineering record.** Where this page says Assist is inactive, disabled or not
+> connected in production, it describes the build of its own date. Every published Fireband
+> release, from 0.3.7 on, runs the native Assist helper with screen sharing and approved mouse
+> and keyboard control. Clipboard and file transfer stay out of release builds. Physical testing
+> and independent review are still open. See [current status](STATUS.md#assist).
+
 ## Current Assist completion work
 
 Plain-text clipboard integration now reaches the native direction/peer/lease
@@ -18,7 +24,7 @@ Authenticated native [relay configuration](evidence/2026-11-15-endpoint-ice.md)
 is now wired into peer construction without caller-provided URLs or credentials.
 It is not relay qualification; use the [isolated setup procedure](ASSIST-QUALIFICATION-SETUP.md)
 and existing #5/#47/#48/#49/#33 gates. The transport checkpoint `62230cf` passed
-[exact-SHA CI](https://github.com/OnyxOps/fireband-windows/actions/runs/43763618705).
+[exact-SHA CI](https://github.com/cortezdemartino/palisade-windows/actions/runs/43763618705).
 
 FINAL-6 uses the [master matrix](ASSIST-COMPLETION-MATRIX.md) as the authoritative
 inventory. [Resource-only/shared peer integration](evidence/2026-11-15-resource-peer.md)
@@ -139,13 +145,13 @@ The owner clarified cooperative input: the host retains mouse/keyboard and both 
 
 Companion refreshed read-only at `ae3542fc0adb9d7f19b3e9a8521fb039555ee7f6`; Windows began at `87daf784daa48d1ce3b64460dcf67fa27cb71a93`. Docs/51 now defines the full added web contracts. Native Profile 2 parsing, key/button/Unicode execution and authoritative age/queue admission are implemented as an inactive component. [Scope and evidence](evidence/2026-11-08-profile2-native.md). Full live coordinator, crash-surviving cleanup, protected approval UI, fresh control generations and extension v2 resources remain unfinished. Do not ask Claude to recreate the new contracts. The mouse-only release-all defect is tracked in Windows #4.
 
-Baseline: Windows `7fcae472c041b1569233880cff96ae0a691bc7d1`, exact-SHA CI [40602184816](https://github.com/OnyxOps/fireband-windows/actions/runs/40602184816) passed. Companion inspected read-only at `ae89e414ec71a193094ef7cbee5ad678418ff6f6`. Native bridge v1 remains the canonical docs/49 contract. Existing evidence: 143 application tests, 69 native tests in each configuration, process probes, NSIS/package checks and 14 actual Electron transport fixtures with a fake input sink. These are component results, not full Assist acceptance.
+Baseline: Windows `7fcae472c041b1569233880cff96ae0a691bc7d1`, exact-SHA CI [40602184816](https://github.com/cortezdemartino/palisade-windows/actions/runs/40602184816) passed. Companion inspected read-only at `ae89e414ec71a193094ef7cbee5ad678418ff6f6`. Native bridge v1 remains the canonical docs/49 contract. Existing evidence: 143 application tests, 69 native tests in each configuration, process probes, NSIS/package checks and 14 actual Electron transport fixtures with a fake input sink. These are component results, not full Assist acceptance.
 
 ## Delivery commitment and ownership
 
-Progress, October 28: W1 is committed as `7afbc26be921f12ec2b722b4948a2025d7434453` and passed exact-SHA Windows CI [40610053435](https://github.com/OnyxOps/fireband-windows/actions/runs/40610053435). W2 now has a separately negotiated, non-authorizing [private channel](ASSIST-LIVE-CHANNEL.md) with bounded queues, independent cancellation/liveness and lifecycle-before-spawn ownership. Its proof is channel-only, so it cannot attest active runtime/descendant cleanup. W2 remains unfinished until that ownership and the runtime are connected safely.
+Progress, October 28: W1 is committed as `7afbc26be921f12ec2b722b4948a2025d7434453` and passed exact-SHA Windows CI [40610053435](https://github.com/cortezdemartino/palisade-windows/actions/runs/40610053435). W2 now has a separately negotiated, non-authorizing [private channel](ASSIST-LIVE-CHANNEL.md) with bounded queues, independent cancellation/liveness and lifecycle-before-spawn ownership. Its proof is channel-only, so it cannot attest active runtime/descendant cleanup. W2 remains unfinished until that ownership and the runtime are connected safely.
 
-The channel checkpoint is `9f529087653d4b0259d4c0749bc9c8dd7f692978`, exact-SHA Windows CI [40787475543](https://github.com/OnyxOps/fireband-windows/actions/runs/40787475543) passed. The next dormant native slice separates prepared atomic revocation from retained prompt/poller/input/file joins, makes join failure sticky and preserves independent resource consent during input suspension. Integration, full-lifetime sensitive UI guarding and authenticated descendant cleanup remain open; these API changes do not widen the private channel's scope or activate native work.
+The channel checkpoint is `9f529087653d4b0259d4c0749bc9c8dd7f692978`, exact-SHA Windows CI [40787475543](https://github.com/cortezdemartino/palisade-windows/actions/runs/40787475543) passed. The next dormant native slice separates prepared atomic revocation from retained prompt/poller/input/file joins, makes join failure sticky and preserves independent resource consent during input suspension. Integration, full-lifetime sensitive UI guarding and authenticated descendant cleanup remain open; these API changes do not widen the private channel's scope or activate native work.
 
 Companion refreshed read-only at `82ac7de4ec2bbd5cc2fd48f3d15dbde6ea5fd375`. Docs/50 now supplies text/file channels, publisher local actions, browser-owned helper resources, relay configuration, track-name corroboration, safety capacity and cleanup events. These are integration work for Windows, not missing foundation requests for Claude. Its current contract explicitly excludes images, automatic clipboard sync, resume and drag/drop; they remain open accepted requirements. Reconcile fresh-control acquisition, complete keyboard semantics, direct annotations and real relay/joint qualification through the updated handoff.
 

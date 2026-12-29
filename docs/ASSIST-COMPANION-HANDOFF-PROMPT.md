@@ -1,5 +1,11 @@
 # Companion Assist integration handoff
 
+> **Dated engineering record.** Where this page says Assist is inactive, disabled or not
+> connected in production, it describes the build of its own date. Every published Fireband
+> release, from 0.3.7 on, runs the native Assist helper with screen sharing and approved mouse
+> and keyboard control. Clipboard and file transfer stay out of release builds. Physical testing
+> and independent review are still open. See [current status](STATUS.md#assist).
+
 Windows is the sole writable repository for this assignment. Companion main was
 fetched and inspected read-only at `84b379f730d13490dad2417b30065442152f0035`.
 Do not change frozen native/control/extension sources or fixtures to solve these

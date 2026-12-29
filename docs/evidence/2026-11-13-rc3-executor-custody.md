@@ -190,7 +190,7 @@ Full RC-3 is unfinished and is not waiting only on web.
 ## CI fixture correction
 
 The first pushed checkpoint `6c728ea27c5ebcee97e76855ee8cc9ea4b49703c`
-failed [Windows CI43492625137](https://github.com/OnyxOps/fireband-windows/actions/runs/43492625137).
+failed [Windows CI43492625137](https://github.com/cortezdemartino/palisade-windows/actions/runs/43492625137).
 Four existing PowerShell-based pipe fixtures never produced their preparation
 markers within 15 seconds. The discarded shell diagnostics do not establish the
 specific host cause; this is not a passed candidate run.

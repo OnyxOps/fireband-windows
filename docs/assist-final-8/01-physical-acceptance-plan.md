@@ -1,6 +1,6 @@
 # Physical acceptance plan
 
-Use the existing [qualification setup](../ASSIST-QUALIFICATION-SETUP.md) and [Windows intervention](https://github.com/OnyxOps/fireband-windows/issues/5). Require disposable Windows 10/11 devices, exact candidate hashes, isolated accounts, approved signed installation where applicable, applicable security modes enabled, mixed DPI and multiple physical keyboards and mice. Record OS build, device class, transport, layout, privilege, driver signing and memory integrity state. Use instrumented targets for Raw Input and ordinary key/button messages, plus representative applications that consume shared logical state. Capture monotonic timestamps for synthetic test identifiers and outcomes without logging typed content.
+Use the existing [qualification setup](../ASSIST-QUALIFICATION-SETUP.md) and [Windows intervention](https://github.com/cortezdemartino/palisade-windows/issues/5). Require disposable Windows 10/11 devices, exact candidate hashes, isolated accounts, approved signed installation where applicable, applicable security modes enabled, mixed DPI and multiple physical keyboards and mice. Record OS build, device class, transport, layout, privilege, driver signing and memory integrity state. Use instrumented targets for Raw Input and ordinary key/button messages, plus representative applications that consume shared logical state. Capture monotonic timestamps for synthetic test identifiers and outcomes without logging typed content.
 
 | Measurement | Start and end |
 | --- | --- |

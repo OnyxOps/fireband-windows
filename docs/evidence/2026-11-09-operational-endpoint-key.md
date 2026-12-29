@@ -1,7 +1,7 @@
 # Operational endpoint key lifetime
 
 Starting Windows revision: `3fc0e1406b2528d09ad16c5d93086bf6ab5c06ed`.
-Its exact-SHA Windows CI [42625418856](https://github.com/OnyxOps/fireband-windows/actions/runs/42625418856)
+Its exact-SHA Windows CI [42625418856](https://github.com/cortezdemartino/palisade-windows/actions/runs/42625418856)
 passed every step. Companion inspected read-only at the frozen
 `01ae58565dd29dce692bace6d09834c5efdbff69` contract. Its
 `services/admin/src/streamAssist.ts` blob is `d9a5cc45e6f49042d3a43dfa84cc0e62731b442e`.

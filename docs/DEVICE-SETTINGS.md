@@ -3,7 +3,7 @@
 ## Scope and layout
 
 Open **Settings** using the gear beside the window buttons, the tray menu or the
-Palisade application menu. The app-owned panel keeps navigation visible while
+Fireband application menu. The app-owned panel keeps navigation visible while
 its content scrolls. It remembers the category and scroll position while the
 application is running. Close it with its close button, the gear or Escape.
 
@@ -15,30 +15,30 @@ application is running. Close it with its close button, the gear or Escape.
 | Updates | Installed/latest versions; check, download, cancel and restart; pause; automatic preferences; installation history; optional Manager repair |
 | What's new | Authenticated release summaries, dates, details and saved release history, including offline/unavailable states |
 | About & support | Version/build/runtime; truthful Assist status; reload; copy troubleshooting information; fixed guide/support links |
-| Account & workspaces | Where to find the hosted app's account and workspace settings; Return to Palisade |
+| Account & workspaces | Where to find the hosted app's account and workspace settings; Return to Fireband |
 
 Desktop preferences apply immediately on this PC. Startup remains off by default.
-With the tray option on, Minimize and Close hide the window and keep notifications
-available. Use **Quit Palisade** to exit completely. With the option off, Minimize
-keeps the taskbar window and Close prepares the app to exit. Closing to the tray
+With the tray option on, Close hides the window and keeps notifications available.
+Use **Quit Fireband** to exit completely. With the option off, Close prepares the app
+to exit. Minimize always keeps the window on the taskbar (since 0.3.12). Closing to the tray
 never triggers the install-on-quit preference.
 
-The panel uses the companion's graphite surfaces, blue accent, 4-pixel spacing and
-familiar controls. Wide layouts use side tabs; narrower layouts use rows of tabs.
+The panel uses the [Fireband theme](FIREBAND-BRANDING.md). Wide layouts use side tabs; narrower layouts use rows of tabs.
 On very short, enlarged-text layouts, a labelled category selector preserves room
 for content. The native window minimum is 640 by 440 device-independent pixels.
 The Settings close button and navigation remain available while content scrolls.
 Arrow keys and Home/End move between tabs; Tab/Shift+Tab stay in Settings while it
 is open. Reopening restores focus to the chosen category. Normal closing returns
-focus to the gear; **Return to Palisade** returns keyboard focus to the hosted app.
+focus to the gear; **Return to Fireband** returns keyboard focus to the hosted app.
 
 ## Updates, notes and recovery
 
-Updates uses the built-in signed updater as the normal workflow. Downloading an
-update does not install or restart it. Restart asks for confirmation and waits for
-safe assistance cleanup and profile saving. The optional ready-update-on-quit
-preference reopens Palisade after installation; it is postponed while a screen
-share is active. Pause lasts 24 hours. Preference changes preserve the current
+Updates uses the built-in signed updater as the normal workflow. With automatic checks
+and downloads on, an update found at launch installs and restarts Fireband by itself.
+An update found later waits for **Restart to update**. Both wait for assistance cleanup
+and profile saving. The optional ready-update-on-quit preference reopens Fireband after
+installation. A native screen share or a call does not postpone either one; see
+[current status](STATUS.md#updates). Pause lasts 24 hours. Preference changes preserve the current
 updater operation's existing safety rules.
 
 **Having trouble updating?** contains **Open Update Manager**, for installed-app
@@ -81,17 +81,15 @@ See [the UX evidence](evidence/2026-11-14-windows-ux-1.md).
 
 ## Assist availability
 
-The separate disposable qualification build now connects native screen/window
-selection to the isolated capture provider. It has no production activation
-toggle. Capture requires an app-owned picker; a window share grants no desktop
-input scope. Native input, resources and cooperative input remain unavailable
-in the maintenance package. Real cross-client acceptance is pending.
-[Current qualification scope](evidence/2026-11-13-rc3-source-session.md).
+Release builds start the native Assist helper with the app. Settings has no switch for it.
+**About & support** shows its live status, for example "Awaiting native consent" or
+"Remote control active". The hint below it in 0.3.13, which says remote control is not enabled
+in the standard Windows app, is out of date and needs an app change.
 
-This candidate has no native Assist capture setting or source chooser. Capture remains denied pending the Electron permission-path review and lifecycle qualification. The v1 description API reports unavailable. Do not interpret the existing microphone setting or notification test as screen-sharing consent. See [ASSIST-INTEGRATION.md](ASSIST-INTEGRATION.md).
-
-The packaged guardian foundation has no activation toggle and is not started by normal application use. Its inclusion does not change the unavailable Assist report or grant any device permissions. Full Assist controls remain unavailable until the canonical authority and native acceptance gates are complete.
-
-Assist remains unavailable in the current Windows build. There is no setting that authorizes native control or bypasses the hosted capture policy. Internal component tests do not enable remote input, clipboard monitoring or file access. Once integrated, each session must display its independently approved permissions and expiry; accepting a call or viewing a stream does not grant those permissions.
+Screen sharing uses the Fireband picker and a Windows confirmation. Remote mouse and keyboard
+need a separate approval on this PC for every session. Accepting a call, sharing a screen,
+the microphone setting and the notification test grant none of that. Clipboard and file
+transfer are not part of release builds. See [current status](STATUS.md#assist) and the
+[user guide](USER-GUIDE.md#let-someone-control-this-pc-assist).
 
 Minimizing or closing to the tray stays silent. The unread icon and message notifications remain active according to the existing settings. Send test notification remains available for checking banners explicitly.

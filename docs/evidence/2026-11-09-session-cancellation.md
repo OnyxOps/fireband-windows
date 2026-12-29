@@ -1,7 +1,7 @@
 # Native session cancellation isolation
 
 Starting Windows revision: `11f650890192f7ec79035c98424adbbe2e01e3ad`.
-Its [exact-SHA Windows CI](https://github.com/OnyxOps/fireband-windows/actions/runs/42677575263)
+Its [exact-SHA Windows CI](https://github.com/cortezdemartino/palisade-windows/actions/runs/42677575263)
 passed, including native process checks, installer and packaged checks. The earlier
 `e4e5332` CI failure is retained in the [observer correction report](2026-11-09-process-observer-startup.md).
 

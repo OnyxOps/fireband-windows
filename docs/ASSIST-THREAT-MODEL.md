@@ -1,5 +1,11 @@
 # Windows Assist threat model
 
+> **Dated engineering record.** Where this page says Assist is inactive, disabled or not
+> connected in production, it describes the build of its own date. Every published Fireband
+> release, from 0.3.7 on, runs the native Assist helper with screen sharing and approved mouse
+> and keyboard control. Clipboard and file transfer stay out of release builds. Physical testing
+> and independent review are still open. See [current status](STATUS.md#assist).
+
 The [Phase 01 cooperative-input security review packet](assist-final-8/01-security-review-packet.md)
 extends this model with delivery-boundary threats and candidate acceptance tests.
 

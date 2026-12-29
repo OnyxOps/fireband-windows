@@ -1,7 +1,7 @@
 # Monitor-owned executor custody
 
 Starting Windows revision: `a2243699da4f6f80aa6e44e20d72206e40e0bd5a`.
-Its exact-SHA [CI 42718767049](https://github.com/OnyxOps/fireband-windows/actions/runs/42718767049)
+Its exact-SHA [CI 42718767049](https://github.com/cortezdemartino/palisade-windows/actions/runs/42718767049)
 passed. Companion remains frozen at `01ae58565dd29dce692bace6d09834c5efdbff69`.
 No canonical source, fixture, wire contract or production switch changed.
 

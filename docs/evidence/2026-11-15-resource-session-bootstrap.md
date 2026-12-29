@@ -1,9 +1,9 @@
 # Native resource-only session bootstrap
 
 Starting revision: `7c2bbf50d91c2429ad77eff5faefc8afff14233c`.
-Its [exact-SHA Windows CI](https://github.com/OnyxOps/fireband-windows/actions/runs/43690388205)
+Its [exact-SHA Windows CI](https://github.com/cortezdemartino/palisade-windows/actions/runs/43690388205)
 passed. The earlier recovery candidate `aee6f48` also passed
-[exact-SHA CI](https://github.com/OnyxOps/fireband-windows/actions/runs/43689437148).
+[exact-SHA CI](https://github.com/cortezdemartino/palisade-windows/actions/runs/43689437148).
 No installer was published or installed.
 
 ## Connected implementation

@@ -1,5 +1,11 @@
 # Isolated Assist qualification setup
 
+> **Dated engineering record.** Where this page says Assist is inactive, disabled or not
+> connected in production, it describes the build of its own date. Every published Fireband
+> release, from 0.3.7 on, runs the native Assist helper with screen sharing and approved mouse
+> and keyboard control. Clipboard and file transfer stay out of release builds. Physical testing
+> and independent review are still open. See [current status](STATUS.md#assist).
+
 Status: preparation guide, **not device approval or acceptance evidence**.
 Use alongside companion docs/52–54 and the [master inventory](ASSIST-COMPLETION-MATRIX.md).
 Do not point test builds at production, use personal account data or install a
@@ -7,7 +13,7 @@ candidate without explicit approval naming the disposable device and candidate.
 
 ## Prerequisites and ownership
 
-Existing [Windows #5](https://github.com/OnyxOps/fireband-windows/issues/5)
+Existing [Windows #5](https://github.com/cortezdemartino/palisade-windows/issues/5)
 is the assigned owner intervention. Supply privately a disposable Windows 11 x64
 device, separate publisher/helper test accounts, and explicit candidate installation
 approval. Add Windows 10 coverage where supported, multiple monitors/mixed DPI,

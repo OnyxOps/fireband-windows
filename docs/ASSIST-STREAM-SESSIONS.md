@@ -1,5 +1,11 @@
 # Stream-bound group assistance
 
+> **Dated engineering record.** Where this page says Assist is inactive, disabled or not
+> connected in production, it describes the build of its own date. Every published Fireband
+> release, from 0.3.7 on, runs the native Assist helper with screen sharing and approved mouse
+> and keyboard control. Clipboard and file transfer stay out of release builds. Physical testing
+> and independent review are still open. See [current status](STATUS.md#assist).
+
 Owner-approved product direction, 2026-10-25. Architecture approval is recorded in [project-palisade#33](https://github.com/cortezdemartino/project-palisade/issues/33#issuecomment-6399951819). Status: Planned; group requests, two-hour grants and authoritative stream-end integration are not implemented in Windows.
 
 ## Request flows

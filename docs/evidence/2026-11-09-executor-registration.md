@@ -1,7 +1,7 @@
 # Local executor registration and cleanup authorization
 
 Starting Windows revision: `5046a0d0d95ddae6da2f31bae580c4542a84d863`.
-Its exact-SHA Windows CI [42620269751](https://github.com/OnyxOps/fireband-windows/actions/runs/42620269751)
+Its exact-SHA Windows CI [42620269751](https://github.com/cortezdemartino/palisade-windows/actions/runs/42620269751)
 passed all steps, including the strengthened parent-loss test and packaged checks.
 The historical [failed run and investigation](2026-11-09-native-parent-loss.md) remain recorded.
 

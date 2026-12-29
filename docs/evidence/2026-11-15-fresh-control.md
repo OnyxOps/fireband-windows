@@ -1,7 +1,7 @@
 # Fresh native control acquisition
 
 Starting revision: `50400ddd6316b37275f5e11437341a554ee3f0a3`.
-The [starting exact-SHA CI](https://github.com/OnyxOps/fireband-windows/actions/runs/43678677145)
+The [starting exact-SHA CI](https://github.com/cortezdemartino/palisade-windows/actions/runs/43678677145)
 passed. This continuation implements recovery in the existing runtime; it is not
 real-device WIN-L02 acceptance or permission to activate Assist.
 
