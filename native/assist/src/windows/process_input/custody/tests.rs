@@ -387,18 +387,18 @@ fn correlated_sequence_cannot_substitute_another_operation_result() {
 fn registration_and_bootstrap_default_to_terminal_mode_and_carry_shared_control() {
     let source = r#"{"x":0,"y":0,"width":100,"height":100,"generation":1}"#;
     let registration: Registration = serde_json::from_str(&format!(
-        r#"{{"session":"session_01","slot":1,"execution":1,"source":{source},"source_key":null}}"#
+        r#"{{"session":"session_01","slot":1,"execution":1,"source":{source},"source_key":null,"helper":"@helper:example.test"}}"#
     ))
     .unwrap();
     assert!(!registration.shared);
     let shared: Registration = serde_json::from_str(&format!(
-        r#"{{"session":"session_01","slot":1,"execution":1,"source":{source},"source_key":null,"shared":true}}"#
+        r#"{{"session":"session_01","slot":1,"execution":1,"source":{source},"source_key":null,"helper":"@helper:example.test","shared":true}}"#
     ))
     .unwrap();
     assert!(shared.shared);
     assert!(
         serde_json::from_str::<Registration>(&format!(
-            r#"{{"session":"session_01","slot":1,"execution":1,"source":{source},"source_key":null,"mode":"shared"}}"#
+            r#"{{"session":"session_01","slot":1,"execution":1,"source":{source},"source_key":null,"helper":"@helper:example.test","mode":"shared"}}"#
         ))
         .is_err()
     );
@@ -421,4 +421,21 @@ fn registration_and_bootstrap_default_to_terminal_mode_and_carry_shared_control(
             .unwrap()
             .shared
     );
+}
+#[test]
+fn native_input_is_not_armed_without_a_visible_stop() {
+    assert_eq!(
+        show_stop(Mode::Native, None, None),
+        Err("native-stop-not-visible")
+    );
+    let surface =
+        crate::windows::lifecycle::NativeStop::start(Arc::new(AtomicBool::new(false)), true)
+            .unwrap();
+    // A visible listener is not enough: the control itself must be named.
+    assert_eq!(
+        show_stop(Mode::Native, Some(&surface.control()), None),
+        Err("native-stop-not-visible")
+    );
+    // A probe has no real input and must not open windows.
+    assert_eq!(show_stop(Mode::Probe, None, None), Ok(()));
 }

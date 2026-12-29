@@ -1,4 +1,7 @@
-use super::process_tree::StopEvent;
+use super::{
+    process_tree::StopEvent,
+    stop_control::{Control, Host},
+};
 use std::{
     cell::Cell,
     ptr,
@@ -19,9 +22,14 @@ use windows_sys::{
     core::w,
 };
 
+/// Asks the Stop thread to take the pending control and show its bar.
+const WM_SHOW_CONTROL: u32 = WM_APP + 1;
+#[cfg(test)]
+const WM_BAR_WINDOW: u32 = WM_APP + 2;
+
 pub struct NativeStop {
-    #[cfg(test)]
     hwnd: usize,
+    pending: Arc<Mutex<Option<Control>>>,
     stop: Arc<AtomicBool>,
     executors: Arc<ExecutorStops>,
     thread: Option<thread::JoinHandle<()>>,
@@ -31,6 +39,48 @@ struct Context {
     stop: Arc<AtomicBool>,
     executors: Arc<ExecutorStops>,
     alive: Cell<bool>,
+    pending: Arc<Mutex<Option<Control>>>,
+    /// The visible bar with the Stop button, while a helper has input.
+    bar: Host,
+}
+/// Lets the monitor show the Stop bar before it arms a helper's input.
+#[derive(Clone)]
+pub(crate) struct StopControl {
+    hwnd: usize,
+    stop: Arc<AtomicBool>,
+    pending: Arc<Mutex<Option<Control>>>,
+}
+impl StopControl {
+    /// Returns only once the bar and its button are on screen. On any error the
+    /// caller must not arm input; this control's own stop is already signalled.
+    pub(crate) fn show(&self, control: Control) -> Result<(), &'static str> {
+        const HIDDEN: &str = "native-stop-not-visible";
+        let stop = control.stop.clone();
+        *self.pending.lock().unwrap_or_else(|p| p.into_inner()) = Some(control);
+        let mut shown = 0;
+        let sent = !self.stop.load(Ordering::SeqCst)
+            && unsafe {
+                SendMessageTimeoutW(
+                    self.hwnd as HWND,
+                    WM_SHOW_CONTROL,
+                    0,
+                    0,
+                    SMTO_ABORTIFHUNG,
+                    2000,
+                    &mut shown,
+                )
+            } != 0;
+        self.pending
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .take();
+        if sent && shown == 1 && !self.stop.load(Ordering::SeqCst) {
+            return Ok(());
+        }
+        // A bar that appears after the timeout sees this and closes again.
+        let _ = stop.revoke();
+        Err(HIDDEN)
+    }
 }
 #[derive(Default)]
 struct ExecutorStops(Mutex<Vec<Weak<StopEvent>>>);
@@ -64,6 +114,7 @@ impl ExecutorStops {
 impl Context {
     fn revoke(&self) {
         self.executors.stop_all(&self.stop);
+        self.bar.end_control();
     }
 }
 impl NativeStop {
@@ -72,7 +123,17 @@ impl NativeStop {
         let thread_stop = stop.clone();
         let executors = Arc::new(ExecutorStops::default());
         let thread_executors = executors.clone();
+        let pending = Arc::new(Mutex::new(None));
+        let thread_pending = pending.clone();
         let worker = thread::spawn(move || unsafe {
+            // The bar needs the real pixels and scale of each monitor.
+            let _dpi = match super::input::DpiScope::enter() {
+                Ok(scope) => scope,
+                Err(error) => {
+                    let _ = ready.send(Err(error));
+                    return;
+                }
+            };
             let module = GetModuleHandleW(ptr::null());
             let class = WNDCLASSW {
                 lpfnWndProc: Some(window_proc),
@@ -81,15 +142,19 @@ impl NativeStop {
                 ..std::mem::zeroed()
             };
             RegisterClassW(&class);
+            let (bar_stop, bar_executors) = (thread_stop.clone(), thread_executors.clone());
             let context = Context {
                 stop: thread_stop,
                 executors: thread_executors,
                 alive: Cell::new(false),
+                pending: thread_pending,
+                bar: Host::new(Box::new(move || bar_executors.stop_all(&bar_stop))),
             };
             let context_pointer = (&context as *const Context).cast_mut();
             let hwnd = CreateWindowExW(
                 // Keep a hidden top-level HWND for system broadcasts and the
-                // emergency hotkey. The Fireband tray owns the visible stop action.
+                // emergency hotkey. The visible Stop bar is a separate window that
+                // exists only while a helper has input (stop_control.rs).
                 WS_EX_TOOLWINDOW,
                 class.lpszClassName,
                 ptr::null(),
@@ -144,6 +209,7 @@ impl NativeStop {
                 DispatchMessageW(&message);
             }
             context.revoke();
+            context.bar.close();
             if context.alive.get() {
                 KillTimer(hwnd, 1);
                 if !probe {
@@ -158,9 +224,9 @@ impl NativeStop {
             .map_err(|_| "native-stop-timeout")??
         {
             0 => Err("native-stop-window"),
-            _hwnd => Ok(Self {
-                #[cfg(test)]
-                hwnd: _hwnd,
+            hwnd => Ok(Self {
+                hwnd,
+                pending,
                 stop,
                 executors,
                 thread: Some(worker),
@@ -183,6 +249,18 @@ impl NativeStop {
             return Err("native-stop-unavailable");
         }
         self.executors.register(&self.stop)
+    }
+    pub(crate) fn control(&self) -> StopControl {
+        StopControl {
+            hwnd: self.hwnd,
+            stop: self.stop.clone(),
+            pending: self.pending.clone(),
+        }
+    }
+    /// The visible bar's window, or 0.
+    #[cfg(test)]
+    pub(super) fn bar_window(&self) -> usize {
+        unsafe { SendMessageW(self.hwnd as HWND, WM_BAR_WINDOW, 0, 0) as usize }
     }
     #[cfg(test)]
     fn post(&self, message: u32) {
@@ -245,6 +323,27 @@ unsafe extern "system" fn window_proc(
             }
             if message == WM_QUERYENDSESSION {
                 return 1;
+            }
+        }
+        if !context.is_null() {
+            match message {
+                WM_TIMER => {
+                    (*context).bar.tick();
+                    return 0;
+                }
+                WM_SHOW_CONTROL => {
+                    let control = (*context)
+                        .pending
+                        .lock()
+                        .unwrap_or_else(|p| p.into_inner())
+                        .take();
+                    return control.is_some_and(|control| {
+                        !(*context).stop.load(Ordering::SeqCst) && (*context).bar.open(control)
+                    }) as LRESULT;
+                }
+                #[cfg(test)]
+                WM_BAR_WINDOW => return (*context).bar.window() as LRESULT,
+                _ => (),
             }
         }
         if message == WM_DESTROY {

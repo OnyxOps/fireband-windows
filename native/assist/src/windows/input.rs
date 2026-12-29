@@ -490,6 +490,9 @@ impl Backend for WindowsBackend {
         }
         match action {
             Action::Move { .. } => (),
+            // A drag that ends over the Stop bar must still let go. The bar
+            // itself ignores the release because it is injected.
+            Action::Button { down: false, .. } if super::stop_control::under_pointer() => (),
             _ => target(
                 source,
                 matches!(action, Action::Key { .. } | Action::Unicode { .. }),
@@ -518,6 +521,15 @@ impl Backend for WindowsBackend {
         action: &Action,
         owned: &Ledger,
     ) -> Result<(), &'static str> {
+        // The helper cannot use the host's Stop bar, and does not see it in the
+        // picture. Drop the press; clicking there by accident must not end input.
+        if matches!(
+            action,
+            Action::Button { down: true, .. } | Action::Wheel { .. }
+        ) && super::stop_control::under_pointer()
+        {
+            return Err(crate::shared_control::HOST_PRIORITY);
+        }
         if !self.shared {
             return Ok(());
         }

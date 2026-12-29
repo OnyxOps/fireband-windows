@@ -1,6 +1,6 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
-const { verifiedCleanupReport } = require('../scripts/verify-assist-package.cjs');
+const { verifiedCleanupReport, containsStopBar } = require('../scripts/verify-assist-package.cjs');
 const name = 'actual helper build contains cleanup panic, keeps failure sticky and joins later work';
 const passed = `TAP version 13\n# Subtest: ${name}\nok 1 - ${name}\n1..1\n# tests 1\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n`;
 test('packaged panic verification requires the exact named successful probe, not runner exit/pass count', () => {
@@ -15,5 +15,12 @@ test('skipped, renamed, failed, cancelled, empty and contradictory probe reports
     passed.replace('# fail 0', '# fail 1'), passed.replace('# cancelled 0', '# cancelled 1'),
     passed.replace('# Subtest: ' + name, '# Subtest: renamed probe'), passed.replace(`ok 1 - ${name}`, 'ok 1 - renamed probe')]) {
     assert.equal(verifiedCleanupReport(report), false);
+  }
+});
+test('a packaged helper without the visible Stop bar or its start refusal cannot publish', () => {
+  const bar = Buffer.from('FirebandAssistStop\0', 'utf16le'), refusal = Buffer.from('native-stop-not-visible');
+  assert.equal(containsStopBar(Buffer.concat([Buffer.alloc(3), bar, refusal])), true);
+  for (const helper of [Buffer.alloc(0), bar, refusal, Buffer.concat([Buffer.from('FirebandAssistStop\0'), refusal])]) {
+    assert.equal(containsStopBar(helper), false);
   }
 });

@@ -2,7 +2,9 @@
 //! The coordinator receives only fixed-image pipes and an exact query handle.
 use super::super::{
     image::VerifiedImage,
+    lifecycle::StopControl,
     process_tree::{ProcessTree, StopEvent},
+    stop_control::Control,
 };
 use super::*;
 use crate::{
@@ -34,6 +36,8 @@ pub(crate) struct Registration {
     /// Shared control for this generation, fixed at reservation. Default terminal.
     #[serde(default)]
     pub shared: bool,
+    /// Account named on the Stop bar, from the session's signed binding.
+    pub helper: String,
 }
 #[derive(Serialize, Deserialize)]
 #[serde(tag = "type", deny_unknown_fields, rename_all = "kebab-case")]
@@ -596,6 +600,8 @@ struct Entry {
     exited: bool,
     failed: bool,
     handoff: Option<Handoff>,
+    /// Shown to the host before ARM. None for a probe, which has no real input.
+    control: Option<Control>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Publication {
@@ -659,6 +665,8 @@ pub(crate) struct Monitor {
 }
 pub(crate) struct Context {
     pub sources: Arc<super::super::source_stop::SourceStops>,
+    /// Owner of the visible Stop bar. A native executor is never armed without it.
+    pub stop_control: Option<StopControl>,
 }
 impl Monitor {
     pub fn start(
@@ -684,6 +692,7 @@ impl Monitor {
         let shared = state.clone();
         let stop = global.clone();
         let sources = context.sources;
+        let stop_control = context.stop_control;
         let source_stops = sources.clone();
         thread::spawn(move || {
             let mut input = pipes.receive;
@@ -701,8 +710,14 @@ impl Monitor {
                     sequence = sequence
                         .checked_add(1)
                         .ok_or("custody-sequence-exhausted")?;
-                    let answer =
-                        handle(&shared, &coordinator, &stop, &source_stops, request.command);
+                    let answer = handle(
+                        &shared,
+                        &coordinator,
+                        &stop,
+                        &source_stops,
+                        stop_control.as_ref(),
+                        request.command,
+                    );
                     let result = match answer {
                         Ok(answer) => answer,
                         Err(_) => Answer::Refused {},
@@ -923,11 +938,27 @@ fn poll(state: &mut State, index: usize) -> Result<(), &'static str> {
     }
     Ok(())
 }
+/// The host must see who controls the PC, and a Stop button, before the helper's
+/// input can start. This runs in the monitor, so the coordinator cannot skip it.
+fn show_stop(
+    mode: Mode,
+    surface: Option<&StopControl>,
+    control: Option<Control>,
+) -> Result<(), &'static str> {
+    if mode == Mode::Probe {
+        return Ok(());
+    }
+    match (surface, control) {
+        (Some(surface), Some(control)) => surface.show(control),
+        _ => Err("native-stop-not-visible"),
+    }
+}
 fn handle(
     shared: &Mutex<State>,
     coordinator: &OwnedHandle,
     global: &StopEvent,
     sources: &super::super::source_stop::SourceStops,
+    stop_control: Option<&StopControl>,
     request: Request,
 ) -> Result<Answer, &'static str> {
     if matches!(request, Request::Seal {}) {
@@ -971,6 +1002,12 @@ fn handle(
                 return Err("custody-handoff-pending");
             }
             registration.source.point(0., 0.)?;
+            if state.mode == Mode::Native
+                && (registration.helper.is_empty()
+                    || !super::super::consent::safe_identity(&registration.helper))
+            {
+                return Err("unsafe-identity");
+            }
             let source_event = match (&registration.source_key, state.mode) {
                 (Some(key), _) => Some(sources.event(key)?),
                 (None, Mode::Probe) => None,
@@ -1100,6 +1137,7 @@ fn handle(
                 exited: false,
                 failed: false,
                 handoff: None,
+                control: None,
             });
             thread::spawn(move || {
                 let _ = send.send(read_terminal(error_pipe));
@@ -1110,6 +1148,7 @@ fn handle(
                 drop(state.entries[index].arm.take());
                 return Err(error);
             }
+            let origin = (registration.source.x, registration.source.y);
             let spec = Bootstrap {
                 ticket: ticket.clone(),
                 tag,
@@ -1159,6 +1198,28 @@ fn handle(
                 )?;
                 drop(entry.input.take());
                 drop(entry.output.take());
+                if mode == Mode::Native {
+                    let mut ends = vec![
+                        entry.stop.reader()?,
+                        global.reader()?,
+                        duplicate(
+                            entry.process.as_raw_handle(),
+                            SYNCHRONIZATION_SYNCHRONIZE,
+                            false,
+                        )?,
+                    ];
+                    if let Some(source) = &source_event {
+                        ends.push(source.reader()?);
+                    }
+                    ends.iter().try_for_each(clear_inherit)?;
+                    entry.control = Some(Control {
+                        helper: registration.helper,
+                        shared: registration.shared,
+                        origin,
+                        stop: entry.stop.clone(),
+                        ends,
+                    });
+                }
                 entry.handoff = Some(Handoff {
                     handles: std::mem::take(&mut transfers.unpublished),
                     phase: Publication::Prepared,
@@ -1199,7 +1260,11 @@ fn handle(
                 .as_mut()
                 .ok_or("custody-handoff")?
                 .adopted()?;
-            if state.sealed
+            // Before the checks below, so a Stop pressed meanwhile is seen by them.
+            let control = state.entries[index].control.take();
+            let shown = show_stop(state.mode, stop_control, control);
+            if shown.is_err()
+                || state.sealed
                 || unsafe { WaitForSingleObject(global.handle_for_query(), 0) } != WAIT_TIMEOUT
                 || state.entries[index].stop.signal_failed()
                 || unsafe { WaitForSingleObject(state.entries[index].stop.handle_for_query(), 0) }
@@ -1211,6 +1276,7 @@ fn handle(
                 drop(entry.arm.take());
                 drop(entry.input.take());
                 signal?;
+                shown?;
                 return Err("custody-closed");
             }
             state.registry.arm(&ticket)?;

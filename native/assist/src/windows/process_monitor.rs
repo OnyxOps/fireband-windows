@@ -450,7 +450,7 @@ fn run_inner(
     // inactive coordinator. A later authority bootstrap must also prove receipt
     // registrar readiness; this ordering alone is not an authorization proof.
     let native_flag = Arc::new(AtomicBool::new(false));
-    let _native_stop = if probe {
+    let native_stop = if probe {
         None
     } else {
         Some(super::lifecycle::NativeStop::start(
@@ -515,6 +515,7 @@ fn run_inner(
                 probe,
                 super::process_input::custody::Context {
                     sources: sources.clone(),
+                    stop_control: native_stop.as_ref().map(|stop| stop.control()),
                 },
             )
         })

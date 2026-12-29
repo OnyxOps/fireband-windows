@@ -12,6 +12,6 @@ Use a disposable Windows test machine or account. The local package certificate 
 
 1. Install the local MSIX and leave it closed. Quit the EXE from its tray menu and wait for Assist to stop.
 2. Run `scripts/migrate-msix-profile.ps1` as the same Windows user before first launching the MSIX. It copies the existing Fireband profile into the package's local state. The original EXE profile is retained for rollback.
-3. Open **Fireband (MSIX test)**. Verify sign-in, locally stored data and the changed preference. Test notifications, clipboard copying, screen sharing, remote-control approval and both ways to stop Assist. Quit and relaunch to check that data persists. Repeat with a higher MSIX version signed with the same test identity.
+3. Open **Fireband (MSIX test)**. Verify sign-in, locally stored data and the changed preference. Test notifications, clipboard copying, screen sharing, remote-control approval and all three ways to stop Assist (the bar at the top of the screen, the tray menu and Ctrl+Alt+Shift+F10). Quit and relaunch to check that data persists. Repeat with a higher MSIX version signed with the same test identity.
 
 The two installations use separate profiles after the copy. Neither installation should be used to overwrite the other's profile. The Store package will use its assigned Partner Center identity, so it needs its own migration test.
