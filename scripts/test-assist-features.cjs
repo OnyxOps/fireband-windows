@@ -70,20 +70,29 @@ async function main() {
         value.executable,
     );
   if (!artifact) throw Error('Native visibility fixture missing');
-  const visibility = spawnSync(
-    artifact.executable,
-    ['--exact', 'windows::lifecycle::tests::stop_listener_stays_hidden_without_disabling_stop'],
-    {
+  const fixture = (name, env) => {
+    const result = spawnSync(artifact.executable, ['--exact', name], {
       cwd: root,
       windowsHide: true,
-      stdio: 'inherit',
+      stdio: ['ignore', 'pipe', 'inherit'],
+      encoding: 'utf8',
       shell: false,
       timeout: 10000,
-      env: { ...process.env, PALISADE_UI_HIDDEN_FIXTURE: '1' },
-    },
-  );
-  if (visibility.error || visibility.status !== 0)
-    throw Error('Hidden Assist stop listener check failed');
+      env: { ...process.env, ...env },
+    });
+    process.stdout.write(result.stdout || '');
+    // A renamed test runs nothing and still exits with 0.
+    if (result.error || result.status !== 0 || !/^test result: ok\. 1 passed;/m.test(result.stdout))
+      throw Error('Native Stop check failed: ' + name);
+  };
+  // Electron starts the helper hidden. The listener must stay hidden, and the
+  // Stop bar must still appear.
+  const hidden = { PALISADE_UI_HIDDEN_FIXTURE: '1' };
+  fixture('windows::lifecycle::tests::stop_listener_stays_hidden_without_disabling_stop', hidden);
+  fixture('windows::stop_control::tests::hidden_startup_cannot_hide_required_owned_controls', hidden);
+  // This one moves the real pointer and clicks, so it runs only on a build runner.
+  if (process.env.CI)
+    fixture('windows::stop_control::tests::an_injected_press_does_nothing', { PALISADE_UI_INPUT_FIXTURE: '1' });
 }
 main().catch((error) => {
   console.error(error.message);

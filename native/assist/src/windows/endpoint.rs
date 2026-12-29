@@ -1277,6 +1277,7 @@ impl Endpoint {
                 source: source.clone(),
                 source_key: None,
                 shared: false,
+                helper: String::new(),
             },
             123,
             0,
@@ -1317,6 +1318,7 @@ impl Endpoint {
                 },
                 source_key: None,
                 shared: false,
+                helper: String::new(),
             },
         )
     }

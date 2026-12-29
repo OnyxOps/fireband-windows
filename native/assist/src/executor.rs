@@ -39,6 +39,7 @@ impl ExecutorReservation {
         source: Source,
         source_key: crate::windows::source_stop::SourceKey,
         shared: bool,
+        helper: &str,
     ) -> crate::windows::process_input::custody::Registration {
         crate::windows::process_input::custody::Registration {
             session: session.into(),
@@ -47,6 +48,7 @@ impl ExecutorReservation {
             source,
             source_key: Some(source_key),
             shared,
+            helper: helper.into(),
         }
     }
 }

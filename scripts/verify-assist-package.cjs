@@ -14,6 +14,12 @@ function verifiedCleanupReport(report) {
     lines.some(line => /^ok [1-9][0-9]* - (.*)$/.exec(line)?.[1] === CLEANUP_TEST) &&
     ['# pass 1', '# fail 0', '# cancelled 0'].every(line => lines.includes(line));
 }
+// The window class of the visible Stop bar and the refusal to start control
+// without it (native/assist/src/windows/stop_control.rs, lifecycle.rs).
+function containsStopBar(helper) {
+  return helper.includes(Buffer.from('FirebandAssistStop\0', 'utf16le')) &&
+    helper.includes(Buffer.from('native-stop-not-visible'));
+}
 async function verifyAssistPackage(resources = path.resolve('out/win-unpacked/resources')) {
   const archive = path.join(resources, 'app.asar');
   const entries = listPackage(archive).map(name => name.replaceAll('\\', '/'));
@@ -34,6 +40,7 @@ async function verifyAssistPackage(resources = path.resolve('out/win-unpacked/re
         compiled.nativeInput !== false || compiled.localYield !== false || compiled.compiledNativeInput !== true ||
         compiled.compiledSharedControl !== true || compiled.productionAssist !== true ||
         compiled.releaseIssuer !== RELEASE_ISSUER_FINGERPRINT || compiled.compiledNativeResources !== false) throw Error('Qualification helper cannot be packaged for production');
+    if (!containsStopBar(await fs.readFile(path.join(resources, 'assist/Palisade-Assist.exe')))) throw Error('Packaged helper has no visible Stop control');
     // Reuse the fixed no-authority fixture against the bytes actually packaged,
     // so release/profile overrides cannot make panic recovery debug-only.
     const probe = spawnSync(process.execPath, ['--test', '--test-reporter=tap', '--test-name-pattern=^' + CLEANUP_TEST + '$',
@@ -48,5 +55,5 @@ async function verifyAssistPackage(resources = path.resolve('out/win-unpacked/re
         !/if \(nativeEndpointEnabled && app\.isPackaged && startupVerified\)/.test(main)) throw new Error('Unqualified native helper must not start in production');
   } finally { await fs.rm(temporary, { recursive: true, force: true }); }
 }
-module.exports = { verifyAssistPackage, verifiedCleanupReport };
+module.exports = { verifyAssistPackage, verifiedCleanupReport, containsStopBar };
 if (require.main === module) verifyAssistPackage(process.argv[2]).catch(error => { console.error(error.message); process.exitCode = 1; });

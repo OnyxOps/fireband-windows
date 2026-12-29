@@ -1,5 +1,8 @@
 # Native Assist components
 
+While a helper has input, the monitor process shows a [visible Stop bar](ASSIST-VISIBLE-STOP.md).
+It does not arm an input executor without it.
+
 ## Connected launch endpoint
 
 The [text/staging continuation](evidence/2026-11-15-native-text-and-staging.md)

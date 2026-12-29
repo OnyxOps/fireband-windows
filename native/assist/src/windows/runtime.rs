@@ -445,6 +445,7 @@ fn spawn_input_worker(
                                 source.clone(),
                                 source_key.clone(),
                                 shared.load(Ordering::SeqCst),
+                                &gate.binding().helper_account,
                             );
                             (reservation, registration, gate.input_epoch())
                         };

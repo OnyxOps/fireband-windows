@@ -26,4 +26,5 @@ mod process_stop;
 pub mod process_tree;
 pub mod runtime;
 pub(crate) mod source_stop;
+pub(crate) mod stop_control;
 mod window_lifetime;

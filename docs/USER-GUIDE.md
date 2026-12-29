@@ -21,6 +21,23 @@ offered only after the received file is verified, with a separate confirmation o
 the destination. Images, file transfer, synchronization, drop and resume are not
 ready for normal use. See [the current feature inventory](ASSIST-COMPLETION-MATRIX.md).
 
+### While someone controls this PC
+
+A small bar stays at the top of the controlled screen for as long as a helper can use
+your mouse and keyboard. It shows who, and it has a **Stop Assist** button.
+
+- **Stop Assist** ends control at once, even without a network connection or when
+  Fireband itself does not respond. It ends every Assist session on this PC.
+- Drag the bar to move it. **–** makes it smaller; **Stop** stays visible.
+- The helper cannot press, move or shrink the bar. On Windows 10 version 2004 and
+  later it is left out of the picture they see.
+- **Stop Assist** in the Fireband tray menu and **Ctrl+Alt+Shift+F10** do the same. A full-screen
+  game can cover the bar, so use the shortcut there.
+- If you chose **Only the helper**, touching your mouse or keyboard already ends control,
+  and the bar goes away.
+- When someone only watches your screen, there is no bar. If the bar cannot be shown,
+  control does not start.
+
 ## Updates and release notes
 
 Open **Settings > Updates**. **Check now** checks the official stable release.

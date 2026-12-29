@@ -14,7 +14,7 @@ Status: **Native core, host consent choice and host indicator implemented behind
 | The executor skips the terminal monitor and the startup idle check in shared mode | Done |
 | Extension v4 with `sharedControl`, offered only with the feature. `sharedControl` is true only in a qualified input build | Done, tested in both feature sets |
 | Host consent choice (section 2) | Done, text unit tested. After the host allows mouse or keyboard control, a second prompt asks "Let us both use the mouse and keyboard" or "Only the helper". It uses the same hardened Allow gesture as every consent prompt, and its default focus, Deny, close and timeout all keep terminal mode. Negotiating v4 now only *offers* the choice; the host's answer in each input consent sets the mode for input generations reserved after it. Dialog not physically tested |
-| Host indicator (section 6) | Done in the native guardian's always-on-top Stop window, not Electron, so the renderer can't hide it: "**Name** is controlling this PC with you. Stop Assist ends it." It watches the runtime's shared and input-stop flags, so every terminal path hides it. Logic unit tested; window not physically tested |
+| Host indicator (section 6) | Done as the [visible Stop bar](ASSIST-VISIBLE-STOP.md), in both modes. Removed in 0.3.9, restored after 0.3.13. Tested under Wine, not on Windows |
 | Electron bridge hello maximum | Done: `native-bridge.cjs` and `live-channel.cjs` take the maximum from the synced extension module (`EXT_VERSION_4`, else `EXT_VERSION_3`) instead of a hard-coded 3 |
 | Electron extension sync (`src/assist/native-extension.cjs` from the Web `extension.ts`) | Done: synced from project-palisade `cbdaf7e` (`extension.ts` blob `cdd81cec`). The bridge offers and accepts v4 with `sharedControl`. Provenance, the interop manifest (37 cases, WIN-S01–S07) and the v4 fixtures (`assist-native-ext-v4-shared.json`) are pinned to that commit |
 | Production release build | Enabled (owner instruction, 2026-12-08). `scripts/build-assist.cjs` selects `PRODUCTION_FEATURES`; `--build-info` reports `compiledSharedControl`, `productionAssist` and `releaseIssuer`, and `verify-assist-package.cjs` requires them. Rust gates use `qualification::native_enabled()` (qualification namespace or production Assist). Type-checked with clippy for `x86_64-pc-windows-msvc` in every feature set; not built, packaged or run on Windows |
@@ -96,7 +96,7 @@ All of them still release every helper-held key and button through the existing 
 
 ### 6. Electron host experience
 
-While shared control is active, the host sees a persistent "**Name** is controlling this PC" indicator with **Stop**, next to the existing Assist status. The global Stop hotkey works the same in both modes.
+While a helper has input, in either mode, the host sees the [visible Stop bar](ASSIST-VISIBLE-STOP.md): "**Name** is controlling this PC with you." with **Stop Assist**. It is a native window, not Electron. The global Stop hotkey works the same in both modes.
 
 ### 7. Web helper experience (project-palisade)
 
