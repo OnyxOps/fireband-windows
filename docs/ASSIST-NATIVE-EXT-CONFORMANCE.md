@@ -1,5 +1,11 @@
 # Assist native resource extension: canonical Windows conformance checkpoint
 
+> **Dated engineering record.** Where this page says Assist is inactive, disabled or not
+> connected in production, it describes the build of its own date. Every published Fireband
+> release, from 0.3.7 on, runs the native Assist helper with screen sharing and approved mouse
+> and keyboard control. Clipboard and file transfer stay out of release builds. Physical testing
+> and independent review are still open. See [current status](STATUS.md#assist).
+
 Status (2026-11-07): **Pinned reference/fixtures only. Windows runtime and joint acceptance NOT VERIFIED.**
 
 This imports the exact web `palisade.assist.native.ext` v1 reference validator and fixtures from

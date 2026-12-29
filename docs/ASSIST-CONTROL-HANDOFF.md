@@ -1,5 +1,11 @@
 # Assist control and data handoff proposal
 
+> **Dated engineering record.** Where this page says Assist is inactive, disabled or not
+> connected in production, it describes the build of its own date. Every published Fireband
+> release, from 0.3.7 on, runs the native Assist helper with screen sharing and approved mouse
+> and keyboard control. Clipboard and file transfer stay out of release builds. Physical testing
+> and independent review are still open. See [current status](STATUS.md#assist).
+
 Historical proposal. Canonical v1 and stream/group v2 now exist; their exact fixtures are pinned under tests/fixtures. The current actionable handoff is [ASSIST-COMPANION-HANDOFF-PROMPT.md](ASSIST-COMPANION-HANDOFF-PROMPT.md). Do not implement the conceptual wire types below as a competing protocol. Current native and capture component status is in [ASSIST-INTEGRATION.md](ASSIST-INTEGRATION.md).
 
 Status: **Planned contract, not a production protocol.** Windows components implement only offline admission, planning and bounded-stream helpers. No endpoint, input, clipboard or file channel consumes these messages. The compatible current web revision is `6c7ab894862ca3767b1239594e37c322e96ff2c4` for the description-only v1 bridge, not for the proposed operations below.
@@ -8,7 +14,7 @@ Update, 2026-10-25: companion ee9c2763f19e62b405bbf9a9c97f187bc5a1291a now conta
 
 Pinned conformance inputs: tests/fixtures/assist-control-v1.web.ts and assist-control-v1.json, with source paths and LF-normalized SHA-256 values in assist-control-v1.provenance.json. tests/assist-control-contract.test.cjs executes the unmodified canonical verifier/parser against all shared fixtures, refuses unknown issuer/two-hour/unversioned stream grants, and demonstrates test-only local lease normalization/consent. It does not expose the verifier to a renderer, enroll a key, authenticate live Matrix devices or implement native authority. Return new versioned source/fixtures when the stream/group amendment is ready.
 
-Do not append operations or capability fields to `palisade.assist.bridge` v1. Its three members and seven-field report remain unchanged. The companion team must reconcile this proposal with a new canonical service/data contract and supply executable shared fixtures before integration. Track [Windows #4](https://github.com/OnyxOps/fireband-windows/issues/4) and [parent #18](https://github.com/cortezdemartino/project-palisade/issues/18).
+Do not append operations or capability fields to `palisade.assist.bridge` v1. Its three members and seven-field report remain unchanged. The companion team must reconcile this proposal with a new canonical service/data contract and supply executable shared fixtures before integration. Track [Windows #4](https://github.com/cortezdemartino/palisade-windows/issues/4) and [parent #18](https://github.com/cortezdemartino/project-palisade/issues/18).
 
 ## Recommended invitation and access-pass behavior
 

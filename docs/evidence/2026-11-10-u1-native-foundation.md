@@ -1,7 +1,7 @@
 # U1 offline native trust and staging foundation
 
 Starting revision: `c92155265e93a7755dfc94881c638ee762ee22cb`. Its signed-notes slice
-passed exact-SHA Windows CI [42878783181](https://github.com/OnyxOps/fireband-windows/actions/runs/42878783181).
+passed exact-SHA Windows CI [42878783181](https://github.com/cortezdemartino/palisade-windows/actions/runs/42878783181).
 
 ## Implemented, inactive library
 

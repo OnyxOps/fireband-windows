@@ -1,7 +1,7 @@
 # Parent-loss observer startup correction
 
 Windows checkpoint `e4e53322a5d281612219d7bf285f35e2f1cbd129` failed
-[CI 42676519053](https://github.com/OnyxOps/fireband-windows/actions/runs/42676519053)
+[CI 42676519053](https://github.com/cortezdemartino/palisade-windows/actions/runs/42676519053)
 in the exact-handle parent-loss process test. Its native unit tests passed, but
 later CI packaging and application checks were skipped. Do not count that run as
 passing.

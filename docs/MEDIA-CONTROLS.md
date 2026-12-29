@@ -1,14 +1,16 @@
 # Windows media controls
 
-Updated November 18, 2026. M4M-MEDIA-1 is **unfinished**. Windows #11 and companion
-web #64 track delivery. Companion e54af286580abbb22b4c33a905ac96034f5b6af4 was
+Updated November 18, 2026, with status corrections on December 29. The shortcut below ships in
+every Fireband release. The rest of M4M-MEDIA-1 is **unfinished**. Camera access is
+[issue 9](https://github.com/OnyxOps/fireband-windows/issues/9). Windows #11 and web #64 in the
+former Palisade repositories tracked the original work. Companion e54af286580abbb22b4c33a905ac96034f5b6af4 was
 inspected read-only. No deployment, signing, release or camera/microphone test on
 personal hardware was performed.
 
 ## Available Windows shortcut
 
 Open Settings > Keybinds. Control+Shift+D opens device permissions while the
-Palisade page is focused. Choose Record shortcut, press Control or Alt with a
+Fireband page is focused. Choose Record shortcut, press Control or Alt with a
 supported key, then release it. Escape cancels; Tab leaves the recorder. Clear
 removes the binding; Reset restores the default and turns background shortcuts off.
 Changes save immediately on this PC. Reserved Windows/app/Assist combinations,
@@ -17,7 +19,7 @@ duplicates, plain typing and AltGr character combinations are refused.
 Background shortcuts are optional and off by default. When enabled, Windows
 registers only supported native actions. The current supported action opens
 device permissions. Foreground uses the app-scoped handler; owned global keys are
-unregistered while Palisade has focus, so they do not steal recorder input. A
+unregistered while Fireband has focus, so they do not steal recorder input. A
 registration conflict is reported rather than silently claiming success. Closing
 the owning window or quitting unregisters owned keys. No broad keyboard hook,
 typed-text log or global hold-to-talk implementation is introduced.
@@ -40,7 +42,7 @@ Updates use the existing atomic fsync/replace helper. Invalid/future/corrupt fil
 remain intact; startup uses safe defaults and disables editing until recovery.
 Save refuses stale revisions and changed on-disk state. Save errors do not advance
 the in-memory revision or disclose profile paths. Restore a verified backup or
-correct the file with Palisade closed; do not delete account/session data.
+correct the file with Fireband closed; do not delete account/session data.
 
 The preference IPC exists only in the app-owned controls preload. Main requires
 the exact controls contents, main frame and fixed local URL, then accepts only
@@ -55,7 +57,7 @@ change policy or register keys. No media protocol or Assist fixture changed.
 | Camera hard block | Existing native denial preserved | Coordinated track/preview termination and acknowledged capture policy before any unblock |
 | Mic/speaker/camera selection | Existing web VoiceApi owns devices | Real Windows settings/status integration with committed media contract |
 | Mute/deafen/PTT and app gains | Existing web implementation; new integration Not Verified | Final outgoing gate, restore intent, actual track/sink/gain and reconnect tests |
-| RNNoise enhancements and mic test | Not implemented here | Web AudioWorklet/pinned WASM/model review, real encrypted uplink and performance evidence |
+| RNNoise enhancements and mic test | Not in the desktop source. The hosted app has used RNNoise by default since December 2026 | Web AudioWorklet/pinned WASM/model review, real encrypted uplink and performance evidence |
 | Account-specific preferences | Existing web store preserved | Account-isolated migration and revisioned synchronization |
 | Real calls/device hotplug/media quality | Not Verified | Approved devices/test services, real-call acceptance and measured results |
 
@@ -68,7 +70,7 @@ be accepted as proof that an unresponsive capture has terminated. Preserve exist
 VoiceApi/LiveKit/MatrixRTC and account preferences; do not invent a second engine.
 The exact assignment is in [MEDIA-RESUME](MEDIA-RESUME.md).
 
-## RNNoise evaluation checkpoint
+## RNNoise evaluation checkpoint (historical)
 
 No package was added. Xiph's source identifies BSD-3-Clause; Jitsi's wrapper
 identifies Apache-2.0. Licensing review must separately cover the exact embedded

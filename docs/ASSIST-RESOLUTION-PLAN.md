@@ -1,5 +1,11 @@
 # Palisade Assist resolution plan
 
+> **Dated engineering record.** Where this page says Assist is inactive, disabled or not
+> connected in production, it describes the build of its own date. Every published Fireband
+> release, from 0.3.7 on, runs the native Assist helper with screen sharing and approved mouse
+> and keyboard control. Clipboard and file transfer stay out of release builds. Physical testing
+> and independent review are still open. See [current status](STATUS.md#assist).
+
 Historical plan. Current implementation and remaining gates are recorded in [ASSIST-INTEGRATION.md](ASSIST-INTEGRATION.md) and [M4G-WINDOWS-REPORT.md](M4G-WINDOWS-REPORT.md). Canonical stream/group v2 now exists at companion c0778935a6a08303bf7a9d7de8f2fa75aa8ef536. Owner architecture approval and independent reviews of dormant components are complete; activation and product acceptance are not.
 
 Implementation plan, 2026-10-24. This document records engineering direction, not permission to implement privileged input, change the companion repository, install, activate or release. The first capture-admission follow-up is recorded below and in TEST-RESULTS.md; later stages remain planned or blocked.

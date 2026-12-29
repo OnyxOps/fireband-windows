@@ -1,5 +1,10 @@
 # Palisade deferred real-device master register
 
+> **The builds named here are from early December, before the Fireband releases.** The release to test
+> now is 0.3.13 (`7e87d00`). None of the 37 Windows cases has a recorded physical run.
+> [Issue 15](https://github.com/OnyxOps/fireband-windows/issues/15) covers updating this register and
+> running the cases. See [current status](../STATUS.md).
+
 ## Exact candidate inventory
 
 | Track | Windows SHA | Web SHA | Physical status |
@@ -9,15 +14,15 @@
 | A · Phase 05 FILE | 5b36a9ef2929160a4df157c7c71d6994642001d0 | 0558d1678167b734bcc484765dee9c678670caa9 | Not Verified |
 | B · Phase 04 CLIP | d64a0539920e60585febc370bf6760c607315941 | 7e07104338f68f091b4780e8d55bc761bd4a733f | Not Verified |
 
-Current Windows CI: [Windows build run 47654558544](https://github.com/OnyxOps/fireband-windows/actions/runs/47654558544) passed on 2a59112, including native guardian, native update trust, the Rust dependency audit, the tests and packaged-control verification. Artifact `palisade-windows-2a5911229d4cb5fb0aa0b2a2187a8b5d83c55070` has digest sha256:bbf2cfabec249916f1cff0eb3d93c459488e041ff757e3bf19d13435cb487519. That is the archive digest, not an approved installer digest.
+Current Windows CI: [Windows build run 47654558544](https://github.com/cortezdemartino/palisade-windows/actions/runs/47654558544) passed on 2a59112, including native guardian, native update trust, the Rust dependency audit, the tests and packaged-control verification. Artifact `palisade-windows-2a5911229d4cb5fb0aa0b2a2187a8b5d83c55070` has digest sha256:bbf2cfabec249916f1cff0eb3d93c459488e041ff757e3bf19d13435cb487519. That is the archive digest, not an approved installer digest.
 
 Web deployment qualification as recorded in project-palisade `docs/RELEASE-NOTES.md` and `docs/16-RELEASE-CHECKLIST.md`: 8004d99 finished its r11 full High-tier run, with every non-#81 failure rerun in isolation. It was deployed on 2026-12-06 14:08Z as 530f66f, whose difference is a test-only change. f3b355c passed r12 with no accepted known failures and was deployed on 2026-12-07 00:58Z. Both records list signed-in production smoke and physical devices as Not Verified. These are managed-host pipeline results, not real-device acceptance. The served bundle digest is not recorded in either entry.
 
-The December 6 source revisions resolved on December 6, 2026. Historical runs require original verified artifacts and matching configuration. The [Phase 07 package record](../assist-final-8/07-candidate-manifest.md) documents different build origins. The [ordinary Windows CI artifact](https://github.com/OnyxOps/fireband-windows/actions/runs/47622111343/artifacts/15976109070) reports archive SHA-256 a238a564c0a3b0b69d9ae645f5ee4083cab5654740cf53dbf9a79da318a8ea10. Obtain the exact approved installer, helper, archive and served Web digests before testing.
+The December 6 source revisions resolved on December 6, 2026. Historical runs require original verified artifacts and matching configuration. The [Phase 07 package record](../assist-final-8/07-candidate-manifest.md) documents different build origins. The [ordinary Windows CI artifact](https://github.com/cortezdemartino/palisade-windows/actions/runs/47622111343/artifacts/15976109070) reports archive SHA-256 a238a564c0a3b0b69d9ae645f5ee4083cab5654740cf53dbf9a79da318a8ea10. Obtain the exact approved installer, helper, archive and served Web digests before testing.
 
 ## Windows and cross-client results
 
-All rows use both repositories and the current pair. FILE and CLIP additionally have historical tracks A and B respectively. Owner @cortezdemartino tracks them in [Windows #5](https://github.com/OnyxOps/fireband-windows/issues/5). Last physical run, physical verification revision and passing artifact are unrecorded for every row.
+All rows use both repositories and the current pair. FILE and CLIP additionally have historical tracks A and B respectively. Owner @cortezdemartino tracks them in [Windows #5](https://github.com/cortezdemartino/palisade-windows/issues/5). Last physical run, physical verification revision and passing artifact are unrecorded for every row.
 
 Use an approved disposable Windows 11 x64 machine, Windows 10 x64 for supported legacy coverage, Chromium helper on a second endpoint, two isolated accounts and the exact package, issuer and services in the [qualification setup](../ASSIST-QUALIFICATION-SETUP.md). Apply the hardware matrix below. Read each WIN ID's prerequisites, steps, pass and rejection criteria and evidence fields in the [frozen manifest](../../tests/fixtures/assist-interop-manifest.json). Windows input requires named-device approval and positive independent Stop. The cooperative cases also require independent delivery-time safety review.
 
@@ -161,7 +166,7 @@ Every Web row uses the current Web SHA, with the current Windows SHA when paired
 
 ### ASSIST-ENROLL · Native enrollment and DTLS
 
-Blocked — Environment. Both repositories and current candidate. [Windows #5](https://github.com/OnyxOps/fireband-windows/issues/5) owns the disposable Windows host, independent Chromium peer and separate issuer. Related WIN-T01–T03 and WIN-C01/C02. Use the [native enrollment procedure](../assist-final-8/07-native-enrollment.md). Verify dedicated identity, independently pinned test issuer, Matrix device, authorized session, local consent, authenticated DTLS media/data and revocation. Record only sanitized checks. Verify refusal of mismatched issuer/device/session/source/certificate, expired authority, stale peer and unauthorized reconnection. Review interrupted handshake and disconnected-state cleanup.
+Blocked — Environment. Both repositories and current candidate. [Windows #5](https://github.com/cortezdemartino/palisade-windows/issues/5) owns the disposable Windows host, independent Chromium peer and separate issuer. Related WIN-T01–T03 and WIN-C01/C02. Use the [native enrollment procedure](../assist-final-8/07-native-enrollment.md). Verify dedicated identity, independently pinned test issuer, Matrix device, authorized session, local consent, authenticated DTLS media/data and revocation. Record only sanitized checks. Verify refusal of mismatched issuer/device/session/source/certificate, expired authority, stale peer and unauthorized reconnection. Review interrupted handshake and disconnected-state cleanup.
 
 ### WEB-10 · GPU VISUAL THEMES
 
@@ -706,7 +711,7 @@ In this mode the host and the helper both use the host's mouse and keyboard, and
 
 ### WIN-GATE · Windows native Assist endpoint privileged integration
 
-**Status** Blocked — Authorization. **Issue** [Web #33](https://github.com/cortezdemartino/project-palisade/issues/33), with [Windows #5](https://github.com/OnyxOps/fireband-windows/issues/5) for the equipment. **Related** WIN-I01–I05, WIN-Y01–Y04, WIN-C01/C02, ASSIST-ENROLL.
+**Status** Blocked — Authorization. **Issue** [Web #33](https://github.com/cortezdemartino/project-palisade/issues/33), with [Windows #5](https://github.com/cortezdemartino/palisade-windows/issues/5) for the equipment. **Related** WIN-I01–I05, WIN-Y01–Y04, WIN-C01/C02, ASSIST-ENROLL.
 
 This is a gate, not a test case. Owner architecture approval and the dormant-component review are recorded in #33; do not request them again. Installation, real input, real capture, production activation and release are not approved. The WIN input and capture rows above stay blocked until #33 records approval for named disposable devices and the Windows #5 equipment exists. Do not count it as an additional failure in aggregate reports.
 
@@ -735,7 +740,7 @@ The register has 146 case/family rows: 129 frozen and phase IDs, 13 Web families
 Local preflight saw Windows 11 Home build 26300, an RTX 5060, two active monitor records and no touchscreen reported. Browser acceleration, physical display geometry, screen reader and approved test services still require verification.
 
 - Zero physical passes. WIN-Y01–Y04 remain Blocked — Safety. WIN-I01–I05 and production smoke require explicit scoped authorization. Lumen and listening checks are reserved for the owner.
-- [Windows CI build 112](https://github.com/OnyxOps/fireband-windows/actions/runs/47622111343) passed for 5d2daf8. Initial local Node 24 run recorded 308 passes, three dependency-loading failures and one nested reporter assertion failure. Local Assist and updater Rust compilation stopped because MSVC link.exe was unavailable.
+- [Windows CI build 112](https://github.com/cortezdemartino/palisade-windows/actions/runs/47622111343) passed for 5d2daf8. Initial local Node 24 run recorded 308 passes, three dependency-loading failures and one nested reporter assertion failure. Local Assist and updater Rust compilation stopped because MSVC link.exe was unavailable.
 - Web dispatch and push workflow searches returned no runs for 8004d99. The repo documents managed-host verification while Actions is disabled. Current managed-host deployment qualification remains unverified.
 - The [previous defect ledger](../assist-final-8/07-defect-register.md) remains open where indicated. Installing locked Electron dependencies and setting the nested test reporter explicitly to TAP resolved the four local JS failures. The focused Manager run passed all 3 tests and the full retest passed all 323. The missing linker remains an environment finding.
 - Release blocked. Complete exact-package verification, approved isolated endpoint testing, native Stop and protected-desktop checks, Web device testing and independent safety review. Any limited preview requires separate approval.
@@ -764,8 +769,8 @@ This PC is the owner's personal desktop. It is not a disposable Assist endpoint,
 - **Web physical families:** WEB-10 (GPU) and WEB-22 (desktop resources) are now Ready for Physical Test on the owner's PC. Both still need an isolated test deployment with a disposable account (#122). No signed-in Web test was run.
 - **New entries:** WEB-22, WIN-TC (#92), WIN-GPUI (#79) and WIN-GATE (#33). The theme, NVDA/JAWS and hardware-video specifics from #121, #27 and #17 were folded into WEB-10, WEB-13 and WEB-14.
 - **Defect D7-01 (security, dependency), fixed:**
-  - *Found:* after the docs-only push 97d16af, the Windows build's native dependency audit failed ([run 47801681818](https://github.com/OnyxOps/fireband-windows/actions/runs/47801681818)). Both native crates pinned `serde_json =1.0.154`, which is affected by RUSTSEC-2026-0649 (RawValue from a Map skips JSON validation) and RUSTSEC-2026-0650 (stack overflow parsing untrusted input). Both advisories were published on 2026-12-06, after 2a59112 had passed.
+  - *Found:* after the docs-only push 97d16af, the Windows build's native dependency audit failed ([run 47801681818](https://github.com/cortezdemartino/palisade-windows/actions/runs/47801681818)). Both native crates pinned `serde_json =1.0.154`, which is affected by RUSTSEC-2026-0649 (RawValue from a Map skips JSON validation) and RUSTSEC-2026-0650 (stack overflow parsing untrusted input). Both advisories were published on 2026-12-06, after 2a59112 had passed.
   - *Fixed:* b66da86 pins `=1.0.157` in native/assist and native/update and changes only the lockfile entries.
-  - *Verified:* the full Windows build passed on the fix branch before `main` moved ([run 47804799068](https://github.com/OnyxOps/fireband-windows/actions/runs/47804799068)): audit, native guardian and update tests, JS tests, installer and packaged controls. Artifact digest sha256:e59f86bd2bc18fed421f2d82973064aeec09e0483f5c06fd2f7442e4ea066a38.
+  - *Verified:* the full Windows build passed on the fix branch before `main` moved ([run 47804799068](https://github.com/cortezdemartino/palisade-windows/actions/runs/47804799068)): audit, native guardian and update tests, JS tests, installer and packaged controls. Artifact digest sha256:e59f86bd2bc18fed421f2d82973064aeec09e0483f5c06fd2f7442e4ea066a38.
   - *Impact on qualification:* the current Windows candidate becomes b66da86 or later. Physical case results are unaffected because none exist.
 - **Other defects:** none reproduced. The preflight script now reports logical display geometry with physical modes, device-node counts, cameras, screen readers, browsers, the native toolchain and drift from `origin/main`. It is still read-only.

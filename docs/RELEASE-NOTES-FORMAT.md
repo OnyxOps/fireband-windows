@@ -38,11 +38,11 @@ history. Original root and legacy installer manifests remain compatible.
 `scripts/sign-release.cjs` signs the sidecar alongside the three existing installer
 manifests. `scripts/verify-release.cjs` refuses absent, mismatched or invalid notes
 before release publication. The release workflow uploads the sidecar explicitly.
-This tooling does not authorize production signing or publication in phase U1.
+Every Fireband release carries this sidecar.
 
-The local Settings section **Updates & What's New** displays the installed/latest
-version, signed summary, expandable details and a version selector. Manager's
-source candidate uses the same validators and editorial format. Both retain at
+The Settings pages **Updates** and **What's new** display the installed/latest
+version, signed summary, expandable details and a version selector. The
+Manager uses the same validators and editorial format. Both retain at
 most 12 signed entries in a 1 MiB display-only cache, reverify them on load, and
 reject altered entries. Cached pre-rotation notes use the packaged transition
 prefix active at their historical version. Current update authorization always
@@ -61,6 +61,5 @@ or re-sign with an unapproved key to repair an error. Keep signing material outs
 the source and assets. Follow `docs/UPDATE-SIGNING.md` for authorized rotation and
 lost-key recovery.
 
-The published Manager pin is unchanged. Its existing binary does not gain these
-features from a source-only change. See `integrations/manager/README.md` for the
-reviewable source integration and its separate candidate verification procedure.
+The Manager source is in `manager/` and has included these features since the move to
+this repository. `integrations/manager/README.md` records the earlier integration.

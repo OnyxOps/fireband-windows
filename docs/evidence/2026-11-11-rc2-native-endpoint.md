@@ -160,9 +160,9 @@ issuer test expected `issuer-unqualified` for a wrong explicit pin; the stricter
 mandatory-pin behavior returns `issuer-changed`, and its expectation was corrected.
 
 The implementation was pushed to main. Exact-source Windows build
-[42986856090](https://github.com/OnyxOps/fireband-windows/actions/runs/42986856090)
+[42986856090](https://github.com/cortezdemartino/palisade-windows/actions/runs/42986856090)
 passed. Documentation checkpoint `d47647696dfb42d73ba8591c39ef5654480fefa5`
-also passed [42987179543](https://github.com/OnyxOps/fireband-windows/actions/runs/42987179543).
+also passed [42987179543](https://github.com/cortezdemartino/palisade-windows/actions/runs/42987179543).
 
 A final conformance correction widens the private version-offer representation
 from u32 to u64, enforcing the canonical JavaScript safe-integer range rather
@@ -173,7 +173,7 @@ configuration; both 33-group process suites, final NSIS, packaged integrity and
 actual isolated Electron/native crash checks were rerun successfully. Independent
 source review cleared this correction within the same inactive scope.
 The bounds correction `e08cc425f506e4bdf2b3457645222e1610977e03` passed
-[42989273929](https://github.com/OnyxOps/fireband-windows/actions/runs/42989273929).
+[42989273929](https://github.com/cortezdemartino/palisade-windows/actions/runs/42989273929).
 
 Same-document public hello is also idempotent, allowing the web client to reconnect
 without replacing the operational key, confirmed enrollment or replay history.

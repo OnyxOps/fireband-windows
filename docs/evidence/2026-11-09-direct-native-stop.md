@@ -1,7 +1,7 @@
 # Direct native stop witness
 
 Starting Windows revision: `5d95cdadaad87f4effb99ff0e653b3a903ce93e2`.
-Its full [exact-SHA Windows CI](https://github.com/OnyxOps/fireband-windows/actions/runs/42679846356)
+Its full [exact-SHA Windows CI](https://github.com/cortezdemartino/palisade-windows/actions/runs/42679846356)
 passed. Companion contract remains frozen at `01ae58565dd29dce692bace6d09834c5efdbff69`.
 
 ## Implementation

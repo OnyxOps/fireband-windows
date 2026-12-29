@@ -1,17 +1,18 @@
 # Isolated Windows capture
 
-Use **Share with Fireband for Windows** in a connected voice channel when the desktop
+Use **Share screen** in a connected voice channel when the desktop
 endpoint is available. Pick a screen or window and confirm the selection in Windows.
 If capture cannot start, Fireband reports an error. Dismissing the picker cancels
-without an error. Use **Stop Windows sharing** in the call or **Stop sharing** in
+without an error. Use **Stop sharing** in the call or in
 the Fireband tray menu to end capture. Keep Fireband visible while sharing.
 See the [screen sharing web handoff](FIREBAND-SCREEN-SHARING-HANDOFF.md) for the remaining work.
 
-Status: **Experimental**. Public builds remain inactive. The explicit isolated
-qualification build now connects the canonical native bridge to the existing
-provider/picker and native source verification. This has not been qualified for
-real Windows-to-web encrypted screen sharing.
-[Current implementation and evidence](evidence/2026-11-13-rc3-source-session.md).
+Status: **Experimental, on in release builds since Fireband 0.3.7.** The packaged app connects
+the canonical native bridge to the provider, picker and native source verification
+(`nativeCapture` in `src/assist/build-policy.cjs`). The older `captureEnabled` path stays
+off. Real Windows-to-web encrypted screen sharing has not been qualified on physical PCs
+([issue 15](https://github.com/OnyxOps/fireband-windows/issues/15)).
+[Implementation and evidence from November](evidence/2026-11-13-rc3-source-session.md).
 
 The latest native path treats the Electron picker as provisional. Before media
 starts, a fresh app-owned native confirmation shows the verified screen geometry
@@ -35,7 +36,7 @@ The capture-publication component implements canonical capture.start/bind/cancel
 
 The track SID is a page claim. A capture.bind acknowledgement is not independent proof that the selected source produced the published track. Native grants still require the native enrollment tuple, exact source/room/stream binding, independent service verification, a fresh lease and native local consent. A window share cannot silently authorize desktop-wide input. Ending child Assist must leave its parent group stream intact.
 
-The hosted preload is assembled at build time from the maintained notification/native bridge preload and local-video preload. The generated file is ignored by Git and rebuilt before packaging and fixture runs. Production continues to use the original preload without native activation. Fixtures use the assembled preload under the same sandbox and context isolation.
+The hosted preload is assembled at build time from the maintained notification/native bridge preload and local-video preload. The generated file is ignored by Git and rebuilt before packaging and fixture runs. Release builds and fixtures both use the assembled preload, under the same sandbox and context isolation.
 
 Route checks read the live ICE transport's selected candidate pair rather than an asynchronous statistics snapshot. Chromium's exact `redacted-ip.invalid` marker is retained as unknown address metadata. It is accepted only with independently proven native IPv4 bindings, reciprocal selected ports, both actual owned certificates and fresh socket ownership checks. No other placeholder, missing address, relay, TCP or IPv6 fallback is accepted by this local hop. Specific interface bindings are supported alongside wildcard/loopback bindings. The marker cannot prove the path taken by packets; these checks authenticate the owned encrypted endpoints.
 
@@ -57,4 +58,4 @@ The fixtures do not capture personal applications or entire monitors. Monitor en
 
 ## Integration gate
 
-The qualification desktop uses the isolated consumer and trusted native liveness check. The capture component passes an Electron owned-window fixture. Enrolled encrypted cross-client publication and independent local Stop still require review and disposable-device acceptance before production capture can be enabled. [Phase 06 evidence](assist-final-8/06-cross-client-evidence.md)
+Release and qualification builds use the isolated consumer and trusted native liveness check. The capture component passes an Electron owned-window fixture. Enrolled encrypted cross-client publication and independent local Stop still need review and disposable-device acceptance. The owner enabled production capture on 2026-12-08, ahead of that work. [Phase 06 evidence](assist-final-8/06-cross-client-evidence.md)

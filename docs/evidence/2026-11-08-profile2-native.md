@@ -28,7 +28,7 @@ The Electron private live channel still starts no authoritative session runtime.
 
 Text's existing 100 ms execution permit is unchanged. Large strings may be safely interrupted; maximum-length latency and layout/IME/AltGr behavior need approved-device measurement. Mapping Lang/IME codes does not prove layout-specific behavior. No actual OS input, personal clipboard, installer execution, production signing or deployment occurred.
 
-Companion defect handed to [Windows #4](https://github.com/OnyxOps/fireband-windows/issues/4#issuecomment-6724505840): mouse-only focus loss emits release-all using a keyboard-only grant mapping. Claude must reconcile canonical authority and add mouse-only held-button release tests. Windows does not silently broaden that permission. Native teardown must release owned input independently.
+Companion defect handed to [Windows #4](https://github.com/cortezdemartino/palisade-windows/issues/4#issuecomment-6724505840): mouse-only focus loss emits release-all using a keyboard-only grant mapping. Claude must reconcile canonical authority and add mouse-only held-button release tests. Windows does not silently broaden that permission. Native teardown must release owned input independently.
 
 Physical/disposable-device and cross-client acceptance remain **Not Verified** under Windows #5; production issuer #47 and working TURN #48 remain external gates. Firefox, performance, installed upgrade and production enablement are also Not Verified. Architecture approval already exists; installation, real input and publication require their separate approvals. Do not move or reuse stopped tag `v0.3.0`.
 

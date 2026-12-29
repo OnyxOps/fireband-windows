@@ -1,5 +1,11 @@
 # Assist continuation checkpoint
 
+> **Dated engineering record.** Where this page says Assist is inactive, disabled or not
+> connected in production, it describes the build of its own date. Every published Fireband
+> release, from 0.3.7 on, runs the native Assist helper with screen sharing and approved mouse
+> and keyboard control. Clipboard and file transfer stay out of release builds. Physical testing
+> and independent review are still open. See [current status](STATUS.md#assist).
+
 ## Active work: Assist completion
 
 The current resource continuation connects plain-text clipboard envelopes through
@@ -86,7 +92,7 @@ release, signing, personal-device installation or production activation is autho
 Continue from the [normal executor custody checkpoint](evidence/2026-11-13-rc3-executor-custody.md).
 Starting SHA: `b0720e3e69e238dd637106d60e19c0eca8e68203`.
 Custody checkpoint `4ce232e20c8bf07f7f222ffc2f69a1cea7409a95` passed
-[exact-SHA Windows CI](https://github.com/OnyxOps/fireband-windows/actions/runs/43496422587).
+[exact-SHA Windows CI](https://github.com/cortezdemartino/palisade-windows/actions/runs/43496422587).
 Private v3 now supplies the monitor-owned normal executor transport: reservation,
 sealed source/ARM, retained handoff, child terminal and coordinator mirror evidence.
 The runtime factory's existing gate reservation uses it. Direct cancellation
@@ -233,7 +239,7 @@ remain unfinished. Neither service facts nor source names grant native authority
 ## Direct monitored cancellation continuation
 
 Session isolation `5d95cdadaad87f4effb99ff0e653b3a903ce93e2` passed full exact-SHA
-CI [42679846356](https://github.com/OnyxOps/fireband-windows/actions/runs/42679846356).
+CI [42679846356](https://github.com/cortezdemartino/palisade-windows/actions/runs/42679846356).
 The coordinator now checks exact wait-only monitor/event handles directly and
 retains terminal Shutdown ingress after the event is signaled. Stop controls start
 before the coordinator. [Evidence](evidence/2026-11-09-direct-native-stop.md).
@@ -243,7 +249,7 @@ positive cleanup receipts and the witness-preserving launch/session registry.
 ## Per-session cancellation continuation
 
 The observer correction `11f650890192f7ec79035c98424adbbe2e01e3ad` passed exact-SHA
-CI [42677575263](https://github.com/OnyxOps/fireband-windows/actions/runs/42677575263).
+CI [42677575263](https://github.com/cortezdemartino/palisade-windows/actions/runs/42677575263).
 Native runtime sessions now have independent terminal cancellation under one global
 emergency stop. Gate admissions and file dialogs read both scopes directly; OS
 security failures still stop the launch. [Evidence and remaining integration](evidence/2026-11-09-session-cancellation.md).
@@ -262,11 +268,11 @@ successor CI; full Assist is unfinished.
 
 ## Operational endpoint signer continuation
 
-Local executor registration at `3fc0e1406b2528d09ad16c5d93086bf6ab5c06ed` passed exact-SHA CI [42625418856](https://github.com/OnyxOps/fireband-windows/actions/runs/42625418856). A separate operational endpoint key type now protects the native API from accidentally reusing the preserved DPAPI installation signer after restart. See [evidence and remaining owner/tombstone work](evidence/2026-11-09-operational-endpoint-key.md). The frozen manifest v3 is now pinned from `01ae585`, with all 30 acceptance cases and unchanged protocol/fixture bytes. The real authority owner must still retain one key per launch, perform fresh canonical enrollment and prevent in-launch session resets. Live native runtime, fresh acquisition and resource integration remain unfinished.
+Local executor registration at `3fc0e1406b2528d09ad16c5d93086bf6ab5c06ed` passed exact-SHA CI [42625418856](https://github.com/cortezdemartino/palisade-windows/actions/runs/42625418856). A separate operational endpoint key type now protects the native API from accidentally reusing the preserved DPAPI installation signer after restart. See [evidence and remaining owner/tombstone work](evidence/2026-11-09-operational-endpoint-key.md). The frozen manifest v3 is now pinned from `01ae585`, with all 30 acceptance cases and unchanged protocol/fixture bytes. The real authority owner must still retain one key per launch, perform fresh canonical enrollment and prevent in-launch session resets. Live native runtime, fresh acquisition and resource integration remain unfinished.
 
 ## Local executor registration continuation
 
-The parent-loss correction at `5046a0d0d95ddae6da2f31bae580c4542a84d863` passed exact-SHA Windows CI [42620269751](https://github.com/OnyxOps/fireband-windows/actions/runs/42620269751). The next dormant slice binds local execution permits and terminal cleanup to one exact gate/executor reservation, with one-shot cleanup requirements and receipts. See [evidence and next integration constraints](evidence/2026-11-09-executor-registration.md). It does not yet implement same-capability fresh-grant admission, new peer acquisition or crash-surviving monitor receipts. Do not reset terminal atomics or report full Assist ready.
+The parent-loss correction at `5046a0d0d95ddae6da2f31bae580c4542a84d863` passed exact-SHA Windows CI [42620269751](https://github.com/cortezdemartino/palisade-windows/actions/runs/42620269751). The next dormant slice binds local execution permits and terminal cleanup to one exact gate/executor reservation, with one-shot cleanup requirements and receipts. See [evidence and next integration constraints](evidence/2026-11-09-executor-registration.md). It does not yet implement same-capability fresh-grant admission, new peer acquisition or crash-surviving monitor receipts. Do not reset terminal atomics or report full Assist ready.
 
 ## November 9 parent-loss correction
 
@@ -276,7 +282,7 @@ Companion main has advanced read-only to `01ae58565dd29dce692bace6d09834c5efdbff
 
 ## M4G-WINDOWS-FINAL execution
 
-Started from `d5787528d895202b3b9d41bfd9ce10a3212c4e57`. The direct process-ownership milestone is committed as `6c203cc1ca1ab9a0aa50297be73f37079fc7f7e6` and its exact-SHA Windows CI [42563399929](https://github.com/OnyxOps/fireband-windows/actions/runs/42563399929) passed, including packaging and packaged checks. Companion main has advanced to `e45cc8f20b3060e8231ecafc29c2417ee6f42040`; the canonical cooperative contract has arrived and was independently verified read-only before updating Windows pins.
+Started from `d5787528d895202b3b9d41bfd9ce10a3212c4e57`. The direct process-ownership milestone is committed as `6c203cc1ca1ab9a0aa50297be73f37079fc7f7e6` and its exact-SHA Windows CI [42563399929](https://github.com/cortezdemartino/palisade-windows/actions/runs/42563399929) passed, including packaging and packaged checks. Companion main has advanced to `e45cc8f20b3060e8231ecafc29c2417ee6f42040`; the canonical cooperative contract has arrived and was independently verified read-only before updating Windows pins.
 
 The queued M4G-WINDOWS-COOP-1 work now includes an inactive native scheduler, atomic execution fence, original-ingress readiness barrier, semantic signed-authority snapshot and nonterminal cleanup hooks in the existing Executor. All ten canonical endpoint scenarios and three helper scenarios are executed in simulation. Existing Windows adapters remain unqualified, `localYield` stays unadvertised, and physical observation/delivery arbitration/live status remain unfinished. See [implementation](ASSIST-COOPERATIVE-INPUT.md) and [evidence](evidence/2026-11-08-cooperative-core.md). Continue physical arbitration alongside positive native cleanup/runtime integration; this is not a completion report.
 

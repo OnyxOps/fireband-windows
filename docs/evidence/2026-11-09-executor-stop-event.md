@@ -2,9 +2,9 @@
 
 Starting Windows revision: `a8bf3fa15602f6310fe5d60fffc6d83eb9817a07`.
 That normal-fence revision passed full exact-SHA
-[CI42728803272](https://github.com/OnyxOps/fireband-windows/actions/runs/42728803272).
+[CI42728803272](https://github.com/cortezdemartino/palisade-windows/actions/runs/42728803272).
 The preceding custody revision `718348fd7dc4fbb907da7bda897fe09da0500c3a` passed
-full exact-SHA [CI42727476589](https://github.com/OnyxOps/fireband-windows/actions/runs/42727476589).
+full exact-SHA [CI42727476589](https://github.com/cortezdemartino/palisade-windows/actions/runs/42727476589).
 Companion stays frozen/read-only at `01ae58565dd29dce692bace6d09834c5efdbff69`.
 No canonical protocol or fixture was changed.
 

@@ -1,5 +1,7 @@
 # Validation
 
+Dated test records from Palisade development, newest first. They end on November 15, before Assist was enabled and before the move to this repository. No later Windows result has been recorded here. For what has and has not been proven for 0.3.13, see [current status](STATUS.md#what-has-not-been-proven).
+
 ## November 15 native text and file staging
 
 The [resource continuation](evidence/2026-11-15-native-text-and-staging.md)
@@ -90,7 +92,7 @@ Not Verified. COOP-1 and full Assist are unfinished; localYield stays unadvertis
 ## November 9 custody and normal executor fencing
 
 Custody checkpoint `718348fd7dc4fbb907da7bda897fe09da0500c3a` passed full exact-SHA
-[Windows CI42727476589](https://github.com/OnyxOps/fireband-windows/actions/runs/42727476589).
+[Windows CI42727476589](https://github.com/cortezdemartino/palisade-windows/actions/runs/42727476589).
 It passed 168 Rust tests per configuration, 202 app tests, 29 no-input process groups
 per configuration, audits, NSIS/integrity and packaged desktop/capture/peer checks.
 [Scope and artifact hashes](evidence/2026-11-09-monitor-custody.md).
@@ -99,7 +101,7 @@ The normal no-kill correction `a8bf3fa15602f6310fe5d60fffc6d83eb9817a07` passed
 172 Rust tests per configuration and the same app/process/package integrity checks
 locally. It retains the child through startup failure, returns pending without
 blocking the gate and refuses mirror UP before actual child exit.
-Full exact-SHA [CI42728803272](https://github.com/OnyxOps/fireband-windows/actions/runs/42728803272)
+Full exact-SHA [CI42728803272](https://github.com/cortezdemartino/palisade-windows/actions/runs/42728803272)
 also passed, including the packaged desktop/capture/peer checks.
 [Evidence](evidence/2026-11-09-nonkilling-input-fence.md).
 
@@ -186,7 +188,7 @@ Companion refreshed read-only at `ae3542fc0adb9d7f19b3e9a8521fb039555ee7f6`; Win
 
 ## Native revocation and retained cleanup, October 28, 2026
 
-Starting Windows SHA: `9f529087653d4b0259d4c0749bc9c8dd7f692978`; exact-SHA Windows CI [40787475543](https://github.com/OnyxOps/fireband-windows/actions/runs/40787475543) passed. Companion remains read-only at `82ac7de4ec2bbd5cc2fd48f3d15dbde6ea5fd375`.
+Starting Windows SHA: `9f529087653d4b0259d4c0749bc9c8dd7f692978`; exact-SHA Windows CI [40787475543](https://github.com/cortezdemartino/palisade-windows/actions/runs/40787475543) passed. Companion remains read-only at `82ac7de4ec2bbd5cc2fd48f3d15dbde6ea5fd375`.
 
 - `npm run check`: 168 application tests and syntax checks passed. Two added packaging-report groups refuse zero-match/file-level passes, skipped/renamed probes, failure/cancellation and empty reports. The mandatory package gate requires the exact named successful cleanup probe, not merely a successful test-runner exit.
 - Native format/strict Clippy and all 85 Rust tests passed in each default/all-features configuration: 62 library, 12 executor, four input-model and seven stream-authority. New tests cover sticky failed/panicked joins, concurrent/self-join, destructor/panic-payload failures, independent input/resource revocation, pre-cancelled native UI, exact-grant consent surviving unrelated input revocation, own-grant substitution/revocation refusal, registry locks, pending selection, both busy stores and poisoned-state cleanup. Native UI decisions are simulated; no remote input is injected.
@@ -236,7 +238,7 @@ Live native coordinator/IPC, purpose-bound transport signing, host controls, nat
 
 ## Enrollment revocation and live capture routes, October 27, 2026
 
-Pushed as `9c683edc9b810a653165a28b7eca7b77ee7213d9`. Exact-SHA Windows CI [40600104983](https://github.com/OnyxOps/fireband-windows/actions/runs/40600104983) passed all required native/app tests, audits, packaging and packaged Electron/capture fixtures. This supersedes the failed historical run only for this new SHA; it does not qualify live native Assist or authorize a release.
+Pushed as `9c683edc9b810a653165a28b7eca7b77ee7213d9`. Exact-SHA Windows CI [40600104983](https://github.com/cortezdemartino/palisade-windows/actions/runs/40600104983) passed all required native/app tests, audits, packaging and packaged Electron/capture fixtures. This supersedes the failed historical run only for this new SHA; it does not qualify live native Assist or authorize a release.
 
 Starting Windows SHA: `2f250f6836d1d23bc2228ea812d575d3369550ac`. Companion refreshed read-only at `ae89e414ec71a193094ef7cbee5ad678418ff6f6`; native bridge v1 remains unchanged. Risk: High. Independent source review found no new blocker in the disabled enrollment/stop and capture-route changes. It did not execute tests or authorize activation.
 
@@ -245,7 +247,7 @@ Starting Windows SHA: `2f250f6836d1d23bc2228ea812d575d3369550ac`. Companion refr
 - `npm run build:assist` and `npm run test:assist-process`: passed. Eight executable groups passed in each configuration; the explicit hidden-startup visibility case also passed. Process probes are non-authorizing even with sensitive features compiled.
 - Production npm audit reported zero vulnerabilities. Cargo audit scanned the locked 34-crate graph against the fetched RustSec database with warnings denied and passed.
 
-Historical CI for `2f250f6` failed in the final canonical capture fixture (`failed:route`, stream ended). That run is [40498962262](https://github.com/OnyxOps/fireband-windows/actions/runs/40498962262), not passing evidence. The replacement reads the live selected ICE pair and requires reciprocal ports, both actual certificates and fresh native socket ownership. The exact Chromium address-redaction marker remains unknown metadata, never network-path proof. Exact-SHA CI must pass after the current push; its outcome is recorded in Windows#1.
+Historical CI for `2f250f6` failed in the final canonical capture fixture (`failed:route`, stream ended). That run is [40498962262](https://github.com/cortezdemartino/palisade-windows/actions/runs/40498962262), not passing evidence. The replacement reads the live selected ICE pair and requires reciprocal ports, both actual certificates and fresh native socket ownership. The exact Chromium address-redaction marker remains unknown metadata, never network-path proof. Exact-SHA CI must pass after the current push; its outcome is recorded in Windows#1.
 
 Fresh Windows x64 NSIS packaging, native package integrity and packaged Electron controls/unread/permissions/native bridge/admission checks passed. All five packaged capture groups passed, including twelve negative/lifecycle cases and canonical native-bridge app-owned window selection, decoded pixels, one-time SID bind and source-stop. The bridge fixture also proves selectedRoute is absent from the page. Current route modules in the archive match source bytes. Local unsigned installer SHA-256: `bc86fbc421c72b25a2d94ff60a18b4b276a9da6909b5bb7ce9e9a0866a0a44b3`. This is local build evidence, not release or installation acceptance. Sixteen intentional Chromium bad-IPC renderer refusals in the admission suite retain their negative-test classification.
 
@@ -270,7 +272,7 @@ Starting Windows SHA: a7d381b2b92d0bf7f23c9d4d81f4c72e6cdfd1da. Companion inspec
 - Windows x64 NSIS packaging and package integrity passed with sensitive native features disabled. Packaged capture fixtures passed for isolated DOM video, real synthetic DTLS, ten negative/lifecycle cases and actual app-owned window pixels/source-stop. No personal screen/window was captured.
 - Locked native and production dependency audits passed. Independent read-only review passed focused Node/signing/issuer tests and cleared the disabled component slice after stale lifetime/capacity findings were fixed.
 
-Local unsigned installer SHA-256: 20d2107dd99e4794be7686c1d2ecd7accf7e7e4ba4f4a1e0a0e7cd3e106926f7. Exact-SHA CI is recorded after push; a7d381b passed [run 40448822734](https://github.com/OnyxOps/fireband-windows/actions/runs/40448822734), which is previous-checkpoint evidence only.
+Local unsigned installer SHA-256: 20d2107dd99e4794be7686c1d2ecd7accf7e7e4ba4f4a1e0a0e7cd3e106926f7. Exact-SHA CI is recorded after push; a7d381b passed [run 40448822734](https://github.com/cortezdemartino/palisade-windows/actions/runs/40448822734), which is previous-checkpoint evidence only.
 
 The real issuer confirmation window, enrollment, native remote peer/coordinator, physical input, clipboard, cross-client encrypted transfer, installer execution and installed upgrade remain Not Verified. No production Assist pin is configured. No installer was run, private update key used, production feature activated or release published. This remains an inactive component checkpoint, not full Assist acceptance.
 
@@ -301,7 +303,7 @@ Windows 10.0.26300 x64, Node.js 24.20.0, Rust 1.98.1, Electron 44.7.2. Starting 
 
 An early owned-window fixture attempt exceeded its outer startup deadline; the fixture now allows the full selection budget and cold renderer startup. A packaged sequence also found a transient Windows image lock between test runners; the new runner retries only sharing errors for a bounded four seconds and still fails on other errors/deadline. Final packaged capture checks passed. Component liveness deadlines remain unchanged.
 
-The previous ffff062 commit passed [Windows CI](https://github.com/OnyxOps/fireband-windows/actions/runs/40418387443). The current candidate requires its own exact-SHA run; its result is recorded with the pushed commit in the issue evidence. Do not substitute the previous CI result.
+The previous ffff062 commit passed [Windows CI](https://github.com/cortezdemartino/palisade-windows/actions/runs/40418387443). The current candidate requires its own exact-SHA run; its result is recorded with the pushed commit in the issue evidence. Do not substitute the previous CI result.
 
 No installer execution, authenticated-account upgrade, real remote input, live clipboard, physical stop shortcut, protected-desktop recovery, performance measurement or cross-client E2EE session was run. No release was signed/published or production feature activated. Full Assist remains Blocked, including unfinished Windows gateway/native IPC/resource/capture integration after the finalized companion handoff.
 
@@ -324,7 +326,7 @@ No native input, physical emergency shortcut, live clipboard, cross-client sessi
 
 - `npm run check`: 29 tests passed on Windows with Node.js 24.20.0, including predecessor-authenticated rotation, transition tampering, key-history rollback, untrusted keys, signed download locations, modified installers and both signing CLIs.
 - `npm run package:win`: v0.2.2 Windows x64 NSIS build passed.
-- The real external `C:\Users\azkar\palisade-update-private.pem` successfully signed the built installer metadata. `node scripts/verify-release.cjs out` verified all three signed manifests, both digests, size and version. The v3 download URL is constrained to the matching GitHub release path.
+- The real external `palisade-update-private.pem` successfully signed the built installer metadata. `node scripts/verify-release.cjs out` verified all three signed manifests, both digests, size and version. The v3 download URL is constrained to the matching GitHub release path.
 - The packaged ASAR contains public-key fingerprint `59337b8e1ba2145ff688c6674f5c09c633cc9c2b80e8ee57eab82eded3eaa781`, the public transition policy and no private-key or signing-script paths.
 - Both workflow files parsed successfully. No hosted workflow run or public release was performed.
 - Existing `v0.2.0` and `v0.2.1` tags pin the old key. The release listing was empty. The operator confirmed the only existing client is their test executable, approved replacing it manually, and does not have the old private key. This permits a manual bootstrap, not a fabricated signed transition. See UPDATE-SIGNING.md.

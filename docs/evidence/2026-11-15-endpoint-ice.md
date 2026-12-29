@@ -1,7 +1,7 @@
 # Authenticated native relay configuration
 
 FINAL-6 Subphase 2/3 continuation, starting Windows `62230cf13107db79e18746555b459796c72e48ac`.
-That transport-only checkpoint passed [exact-SHA Windows CI](https://github.com/OnyxOps/fireband-windows/actions/runs/43763618705).
+That transport-only checkpoint passed [exact-SHA Windows CI](https://github.com/cortezdemartino/palisade-windows/actions/runs/43763618705).
 Companion inspected read-only at `74e8fa8525677f7f0cba8d3106f00a7e65f3c042`.
 
 ## Connected implementation

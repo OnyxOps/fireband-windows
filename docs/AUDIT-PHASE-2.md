@@ -1,5 +1,8 @@
 # Phase 2 audit
 
+> **Dated record** of Palisade 0.2.x. For current behavior, see [the security model](SECURITY.md) and
+> [automatic updates](AUTOMATIC-UPDATES.md).
+
 Reviewed the main process, security policy, update modules, key and signing scripts, dependency manifests, both Actions workflows, tests, documentation, licensing and packaged assets at baseline `bea6a0b`.
 
 | Finding | Resolution |

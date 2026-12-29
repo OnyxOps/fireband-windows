@@ -60,7 +60,7 @@ was still building: 25 passed and the new operation failed. After rebuilding,
 all 26 passed. No security check was relaxed. Final package/CI evidence is tracked
 with the pushed revision in Windows #1/#4.
 
-The first pushed run, [43658729634](https://github.com/OnyxOps/fireband-windows/actions/runs/43658729634),
+The first pushed run, [43658729634](https://github.com/cortezdemartino/palisade-windows/actions/runs/43658729634),
 failed because the new real-Electron clock test could not open its executable
 on the runner. Both workflows now explicitly prepare/check the locked runtime
 before native tests. The fixture canonicalizes its repository path and sets its

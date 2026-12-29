@@ -1,5 +1,42 @@
 # Release notes
 
+Versions 0.3.7 and later are published in this repository. The entries below 0.3.7 describe Palisade releases made before the move. For the state of the current release, see [current status](docs/STATUS.md).
+
+## 0.3.13 (2026-12-22)
+
+- Show an error when the Windows screen picker or capture fails, or when the selected source disappears. Closing the picker still cancels quietly.
+
+## 0.3.12 (2026-12-20)
+
+- Keep a minimized Fireband window on the Windows taskbar.
+- Calls use RNNoise by default when noise suppression is on. This comes from the hosted app. Existing Lightweight and Off choices are kept.
+
+## 0.3.11 (2026-12-13)
+
+- Record a normal Windows shutdown, restart or sign-out as a clean exit. A single unclean exit no longer interrupts the next start.
+
+## 0.3.10 (2026-12-13)
+
+- Let Fireband's copy buttons write text to the clipboard. Clipboard reads stay blocked.
+
+## 0.3.9 (2026-12-13)
+
+- Restart by itself after preparing a verified update found at launch.
+- Let Quit close the app when Assist cleanup or profile saving stalls.
+- Remove the floating Assist Stop window. **Stop Assist** is in the tray menu, and Ctrl+Alt+Shift+F10 still ends the session.
+- Build the installer as `Fireband-Setup`. This release also carries a copy under the old name, so that 0.3.7 and 0.3.8 could update to it.
+- Include Manager 1.0.5.
+
+## 0.3.8 (2026-12-13)
+
+- Open chat.fireband.app. People may need to sign in again.
+- Run setup silently, with progress and errors shown in the Manager (1.0.4).
+
+## 0.3.7 (2026-12-12)
+
+- First release as Fireband, with its own profile, update feed and update signing key. Moving from Palisade takes one run of Fireband Manager (1.0.3).
+- Assist is on: the app starts the native helper, with screen sharing and remote mouse and keyboard after approval on the PC.
+
 ## 0.3.6
 
 - Recognize the exact versioned Windows installation name written by NSIS so

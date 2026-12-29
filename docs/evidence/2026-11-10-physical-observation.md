@@ -1,7 +1,7 @@
 # Native cooperative physical observation
 
 Starting Windows revision: `cba547286117cff869cadd905f6c6bde1107d1b7`.
-Its full exact-SHA [CI42730524572](https://github.com/OnyxOps/fireband-windows/actions/runs/42730524572)
+Its full exact-SHA [CI42730524572](https://github.com/cortezdemartino/palisade-windows/actions/runs/42730524572)
 passed. Companion inspected read-only at
 `c9f822bef6d6257f2a2845b309131e83729a0e42`; docs/54 adds acceptance tooling,
 without changing the frozen contract. No production feature switch was changed.

@@ -1,5 +1,8 @@
 # Manager U1 source integration
 
+> **Historical.** The maintained Manager source is now in [`manager/`](../../manager), and Manager 1.0.5
+> is published. This kit records how the 1.0.1 source was integrated before that.
+
 The maintained Manager source was available locally as `Palisade-Installer`, version
 1.0.1, without Git metadata. This kit records the exact changed source, original
 file hashes and shared module hashes so the integration is reviewable in a Windows

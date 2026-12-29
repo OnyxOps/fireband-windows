@@ -1,5 +1,11 @@
 # Native cooperative input
 
+> **Dated engineering record.** Where this page says Assist is inactive, disabled or not
+> connected in production, it describes the build of its own date. Every published Fireband
+> release, from 0.3.7 on, runs the native Assist helper with screen sharing and approved mouse
+> and keyboard control. Clipboard and file transfer stay out of release builds. Physical testing
+> and independent review are still open. See [current status](STATUS.md#assist).
+
 > **December 7, 2026:** the owner chose a separate, TeamViewer-style [shared control](ASSIST-SHARED-CONTROL.md) mode. It accepts the same-key early release that this document treats as blocking ([decision](evidence/2026-12-07-shared-control-decision.md)). This document and the frozen v3 `localYield` contract are unchanged.
 
 FINAL-6 requires immediate safe handoff, without the frozen v3 fixed idle delay.
@@ -197,4 +203,4 @@ Stop, revocation, lock/protected desktop, sensitive native UI, lease/peer/source
 session replacement, expiry and stream end remain terminal and require fresh authority.
 
 See [evidence](evidence/2026-11-08-cooperative-core.md),
-[runtime plan](ASSIST-RELEASE-PLAN.md) and [device qualification](https://github.com/OnyxOps/fireband-windows/issues/5).
+[runtime plan](ASSIST-RELEASE-PLAN.md) and [device qualification](https://github.com/cortezdemartino/palisade-windows/issues/5).

@@ -1,5 +1,7 @@
 # Build and release operations
 
+For what is published and what has not been proven, see [current status](STATUS.md).
+
 U1 requires reviewed version-matched editorial input before packaging/signing.
 Run `npm run release:notes`, then the normal checks and packaging workflow.
 `npm run verify:update-package` checks the archive, trust anchors and bundled
@@ -9,13 +11,14 @@ Publication also verifies the signed notes sidecar. See the
 [release-note format](RELEASE-NOTES-FORMAT.md) and the source integration kit.
 
 Run the [installed-upgrade procedure](U1-INSTALLED-UPGRADE.md) on an approved
-disposable VM before approving the candidate for release. A failed install
+disposable VM before approving a release. It has no recorded run yet, and 0.3.7 to 0.3.13
+were published without one ([issue 14](https://github.com/OnyxOps/fireband-windows/issues/14)). A failed install
 may need an official Manager repair. Keep the existing profile and stage
 receipts while diagnosing the failure. See [the native updater guide](NATIVE-UPDATER.md).
 
 ## Windows Settings checks
 
-The normal Windows build includes the six-category Settings fixture in
+The normal Windows build includes the seven-category Settings fixture in
 `npm run test:window-controls`. It opens isolated app-owned views, records actions
 and captures screenshots without changing Windows preferences or using accounts.
 To check the packaged Settings sources after `npm run package:win`:
@@ -39,18 +42,19 @@ The [RC-3 source/session checkpoint](evidence/2026-11-13-rc3-source-session.md)
 adds private source fencing and independent socket inspection to the retained
 endpoint. Source Stop and peer.close acknowledgements mean admission is fenced;
 they are not positive child/mirror cleanup evidence. A failed final proof still
-blocks quit/update. Sensitive Cargo features and public activation remain off.
+blocks an update restart. Ordinary Quit continues after its time limit. Release builds select
+`native-input`, `native-shared-control` and `production-assist`; the resource features stay off.
 
-`npm run test:assist-process` exercises both the existing private channel and the explicit owned-process monitor against the default release helper and the all-features debug helper. These fixtures have no input, enrollment or clipboard authority. The owned monitor negotiates `channel-and-process-exit`; it does not prove held-input release and cannot be used to enable Assist. A crash or invalid proof retains failed quit/update ownership. Diagnose the failed holder; do not force-complete it or kill a real cleanup process to install an update. [Current evidence, failed attempts and runtime prerequisites](evidence/2026-11-08-process-monitor.md).
+`npm run test:assist-process` exercises both the existing private channel and the explicit owned-process monitor against the default release helper and the all-features debug helper. These fixtures have no input, enrollment or clipboard authority. The owned monitor negotiates `channel-and-process-exit`; it does not prove held-input release and is not acceptance evidence for Assist. A crash or invalid proof retains failed quit/update ownership. Diagnose the failed holder; do not force-complete it or kill a real cleanup process to install an update. [Current evidence, failed attempts and runtime prerequisites](evidence/2026-11-08-process-monitor.md).
 
 ## Requirements
 
 - Windows x64 build runner (GitHub Actions uses `windows-latest`)
-- Node.js 22.13 or later and npm
+- Node.js 22.13 or later and npm (24 LTS recommended), the pinned Rust toolchain and the Visual Studio C++ build tools
 - A private Ed25519 update signing key matching `assets/update-public-key.pem`
 - GitHub repository write permissions to create version tags and releases
 
-The signing key is used solely for release metadata. Windows publisher signing is optional and separate.
+The signing key is used solely for release metadata. Windows publisher signing is separate. The release workflow requires it; none of the published builds has it yet ([issue 13](https://github.com/OnyxOps/fireband-windows/issues/13)).
 
 ## Local build
 
@@ -61,7 +65,7 @@ npm audit --omit=dev --audit-level=high
 npm run package:win
 ```
 
-Candidate output: `out/Palisade-Setup-0.3.3-x64.exe`. The automated Windows build workflow uploads an installer artifact for testing on each push to `main`. Such CI artifacts are not official releases.
+Output: `out/Fireband-Setup-<version>-x64.exe`. Run `npm run build:manager` first, or supply the pinned Manager as described in [Building](../BUILDING.md). The Windows build workflow uploads an installer artifact for testing on pull requests and pushes to `main`. GitHub Actions is switched off for this repository at the moment. Such CI artifacts are not official releases.
 
 ## Set up release signing
 
@@ -79,43 +83,50 @@ The signing script confirms the private key matches the public key shipped with 
 
 ## Publish
 
+This is the intended path. The workflow has not completed a run in this repository: its runs for 0.3.7 to 0.3.9 failed, and later releases were made without it. It also refuses executables without a trusted Authenticode signature.
+
 1. Review and test the Windows build. Confirm the `package-lock.json` changes and version bump.
-2. Set the version in `package.json` and `package-lock.json` to the intended release version.
+2. Set the version in `package.json` and `package-lock.json` to the intended release version. Add `docs/RELEASE-<version>.md` and `release-notes/<version>.json`.
 3. Merge the approved changes to `main`.
 4. Tag the exact reviewed commit and push the tag:
 
 ```powershell
-git tag v0.3.3
-git push origin v0.3.3
+git tag v<version>
+git push origin v<version>
 ```
 
-The [release workflow](../.github/workflows/release.yml) installs locked dependencies, runs the tests and production-dependency audit, builds the unsigned NSIS installer, signs all three manifests with the protected Actions secret, verifies the manifests and installer, then transfers the artifacts to a separate publish job. Build and signing use read permissions; only the publish job receives `contents: write`. That job verifies the artifacts again before creating a public GitHub Release. It rejects tags that do not match `package.json`.
+The [release workflow](../.github/workflows/release.yml) installs locked dependencies, runs the tests and production-dependency audit, builds the NSIS installer, checks the Windows publisher signature of the app, installer and Manager, signs all three manifests with the protected Actions secret, verifies the manifests and installer, then transfers the artifacts to a separate publish job. Build and signing use read permissions; only the publish job receives `contents: write`. That job verifies the artifacts again before creating a public GitHub Release. It rejects tags that do not match `package.json`.
 
 Required release assets:
 
-- `Palisade-Setup-<version>-x64.exe`
+- `Fireband-Setup-<version>-x64.exe`
 - `release.json`: v1 signed SHA-512 manifest for clients using this format and the current trust anchor
 - `release-v2.json`: v2 signed SHA-256 and SHA-512 manifest for clients using this format and the current trust anchor
-- `release-v3.json`: signed download URL and authenticated transition chain for v0.2.2 and later
+- `release-v3.json`: signed download URL and authenticated transition chain, required by every Fireband release
+- `release-notes-v1.json`: signed release notes
+- `Fireband-Manager-<version>-x64.exe` and a copy named `Fireband-Manager-x64.exe`
+- `manager-update-v1.json`: signed update information for the Manager
 - `SHA256SUMS`: conventional installer checksum
 
 Do not upload unsigned or unverified replacement assets under an existing version. Publish a new tag and version for each release. GitHub Releases must remain publicly downloadable; a private repository requires another authenticated distribution design.
 
 ## Compatibility and response
 
-The 0.1.0 release has no updater. The sole existing test installation requires the explicitly authorized manual v0.2.2 bootstrap to establish the new signing key. The application ID `org.onyxops.palisade` and the `persist:palisade-desktop` browser partition are unchanged, preserving the usual desktop profile on upgrade. Verify this in Windows testing.
+Fireband 0.3.7 introduced a new update signing key, so every Palisade installation needs one manual run of Fireband Manager. Copies on 0.3.7 and 0.3.8 accept only the `Palisade-Setup` file name, last published with 0.3.9, and also need one Manager run. The application ID `org.onyxops.palisade` and the `persist:palisade-desktop` browser partition name are unchanged, but the profile now lives in `%APPDATA%\Fireband`. Verify upgrades in Windows testing.
 
 If a release is withdrawn, remove it from the latest-release feed through GitHub release management and publish a fixed version. Follow [UPDATE-SIGNING.md](UPDATE-SIGNING.md) for authenticated future rotation and separately authenticated recovery after key loss or compromise.
 
-No OnyxOps App Store, Palisade web server or Nginx changes are required for this distribution method.
+The website's Manager download is a mirror of the latest release. See the [landing page notes](../landing/README.md).
 
 Validate artifacts locally with `node scripts/verify-release.cjs out`. This requires no private key. Never replace the pinned public key to make an unknown private key pass. Remove the repository-scoped signing secret after the environment-scoped secret is configured and tested.
 
 The reproducible upgrade procedure is in [UPGRADE-TEST.md](UPGRADE-TEST.md). The current execution evidence and release prerequisites are in [TEST-RESULTS.md](TEST-RESULTS.md).
 
-The sole earlier test client requires the explicitly authorized manual v0.2.2 bootstrap because its original private key was lost. The old tagged public key does not authenticate the new key. See the signing guide for fingerprints, operator scope and the production publication gates. After future rotation, retain the bootstrap private key as the protected legacy-signing secret while compatibility clients exist.
+Historical Palisade note: the sole earlier test client required a manual v0.2.2 bootstrap because its original private key was lost. That key was replaced again by the Fireband key in 0.3.7. See the signing guide for fingerprints, operator scope and the production publication gates. After future rotation, retain the bootstrap private key as the protected legacy-signing secret while compatibility clients exist.
 
-## M4G-WINDOWS preparation gate
+## Historical M4G-WINDOWS preparation gate
+
+This section and the next two were written before Assist was enabled. The owner turned it on for release builds on 2026-12-08. See [current status](STATUS.md#assist).
 
 The owner subsequently authorized publishing the disabled desktop update as v0.3.1. That authorization covers the fresh release/signing workflow and does not activate native Assist, approve personal-desktop input or establish full Assist acceptance. The stopped v0.3.0 tag remains unchanged. Follow [the v0.3.1 notes](RELEASE-0.3.1.md); do not describe this update as full Assist.
 
@@ -125,13 +136,13 @@ The desktop has a compatible v1 description bridge and inactive native/capture c
 
 The application exit/update preparation hook is mandatory. A pending or failed registered cleanup holder must prevent manager copying/launch and retain the application. Validate this through npm run check and the real quit fixture included in npm run test:window-controls; repeat against the packaged ASAR. The fixture uses a fake holder, so native input-child/installed-upgrade acceptance remains separate. If preparation is blocked, leave cleanup alive and retry after it completes; do not bypass the barrier by killing its owner.
 
-Windows packaging now requires the pinned Rust toolchain, Visual Studio C++ linker and locked native dependencies. Run npm run test:assist-native, npm run build:assist, npm run test:assist-process and npm run verify:assist-package in addition to existing checks. CI also requires cargo-audit 0.22.2 with no advisory warnings. Missing native build, license, audit or integrity evidence fails preparation before release signing. See [the reproducible procedure](ASSIST-NATIVE-GUARDIAN.md). The bundled guardian remains inactive; do not launch normal mode or enroll an identity as a substitute for missing companion authorization. Preserve the stopped v0.3.0 tag and require a fresh qualified release version.
+Windows packaging now requires the pinned Rust toolchain, Visual Studio C++ linker and locked native dependencies. Run npm run test:assist-native, npm run build:assist, npm run test:assist-process and npm run verify:assist-package in addition to existing checks. CI also requires cargo-audit 0.22.2 with no advisory warnings. Missing native build, license, audit or integrity evidence fails preparation before release signing. See [the reproducible procedure](ASSIST-NATIVE-GUARDIAN.md). At that time the bundled guardian was inactive; release builds now start it. Do not enroll an identity as a substitute for missing companion authorization. Preserve the stopped v0.3.0 tag and require a fresh qualified release version.
 
 The component capture runner also executes against packaged ASAR modules in both workflows. It checks fresh per-run evidence with Electron 44.7.2 and release file-protocol restrictions. It captures only an app-created window or canvas. See [ASSIST-CAPTURE.md](ASSIST-CAPTURE.md). Do not enable sensitive Cargo features or launch the endpoint on a personal desktop to substitute for missing release qualification.
 
 ## Assist Profile 2 verification
 
-Use Node 22 for the existing TypeScript contract harness, matching the Windows Actions configuration. System Node 26 rejects transform mode; do not disable provenance checks to bypass it. Run `npm run check`, `npm run test:assist-native` and the no-input process/package checks before pushing native changes. The Profile 2 fixture bytes and provenance remain pinned. See [the component evidence](evidence/2026-11-08-profile2-native.md) for scope and unverified gates. Keep sensitive Cargo features disabled in distributed artifacts. No production signing, installation or activation is authorized by a component test pass.
+Use Node 22 for the existing TypeScript contract harness, matching the Windows Actions configuration. System Node 26 rejects transform mode; do not disable provenance checks to bypass it. Run `npm run check`, `npm run test:assist-native` and the no-input process/package checks before pushing native changes. The Profile 2 fixture bytes and provenance remain pinned. See [the component evidence](evidence/2026-11-08-profile2-native.md) for scope and unverified gates. Release builds select only the features listed in `PRODUCTION_FEATURES` in `scripts/build-assist.cjs`; keep the resource features out of distributed artifacts. No production signing, installation or activation is authorized by a component test pass.
 
 ## Windows shell registration
 

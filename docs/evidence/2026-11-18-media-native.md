@@ -53,7 +53,7 @@ Exact pushed-SHA CI is linked from #11 after execution.
 
 The earlier Assist CI failure was a test-fixture TEMP alias mismatch, reproduced
 before ff9586b and fixed without relaxing native path guards. Its complete Windows
-CI passed: https://github.com/OnyxOps/fireband-windows/actions/runs/44384915630.
+CI passed: https://github.com/cortezdemartino/palisade-windows/actions/runs/44384915630.
 The fixture normalizes only owned temporary paths; production alias refusal remains.
 
 ## Unverified and blocked integration

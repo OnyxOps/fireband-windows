@@ -1,6 +1,12 @@
 # Windows Assist integration
 
-## Current integration status, November 15
+> **Dated engineering record.** Where this page says Assist is inactive, disabled or not
+> connected in production, it describes the build of its own date. Every published Fireband
+> release, from 0.3.7 on, runs the native Assist helper with screen sharing and approved mouse
+> and keyboard control. Clipboard and file transfer stay out of release builds. Physical testing
+> and independent review are still open. See [current status](STATUS.md#assist).
+
+## Integration status on November 15
 
 **Full Windows Assist remains unfinished and inactive.**
 [FINAL-6 inventory](ASSIST-COMPLETION-MATRIX.md) is authoritative. The
@@ -139,6 +145,6 @@ The executable sequence, dependencies and release gates are in [ASSIST-RELEASE-P
 
 See [isolated capture](ASSIST-CAPTURE.md), [native components](ASSIST-NATIVE-GUARDIAN.md), [test results](TEST-RESULTS.md), [threat model](ASSIST-THREAT-MODEL.md) and [milestone report](M4G-WINDOWS-REPORT.md). A passing build or probe does not qualify physical input, issuer enrollment, encrypted viewing or cross-client transfer.
 
-Owner architecture approval is already recorded under [project-palisade#33](https://github.com/cortezdemartino/project-palisade/issues/33#issuecomment-6399951819). Remaining work is tracked in [Windows#1](https://github.com/OnyxOps/fireband-windows/issues/1), [#3](https://github.com/OnyxOps/fireband-windows/issues/3), [#4](https://github.com/OnyxOps/fireband-windows/issues/4) and [#5](https://github.com/OnyxOps/fireband-windows/issues/5). Window-bounds persistence remains queued after Assist testing readiness.
+Owner architecture approval is already recorded under [project-palisade#33](https://github.com/cortezdemartino/project-palisade/issues/33#issuecomment-6399951819). Remaining work is tracked in [Windows#1](https://github.com/cortezdemartino/palisade-windows/issues/1), [#3](https://github.com/cortezdemartino/palisade-windows/issues/3), [#4](https://github.com/cortezdemartino/palisade-windows/issues/4) and [#5](https://github.com/cortezdemartino/palisade-windows/issues/5). Window-bounds persistence remains queued after Assist testing readiness.
 
 No installer was run, personal clipboard accessed, real input injected or release published during this component checkpoint. The packaged native build has no sensitive Cargo features.

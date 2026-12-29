@@ -1,5 +1,8 @@
 # M4M media implementation checkpoint
 
+> **Dated record.** The shortcut settings described here have since been released. For the current
+> state, see [media controls](MEDIA-CONTROLS.md) and [current status](STATUS.md).
+
 Updated November 18, 2026. Starting Windows commit: 709ad9e. Companion inspected
 read-only at e54af286580abbb22b4c33a905ac96034f5b6af4. Windows #11 and web #64
 track this scope. No release, signing, installation or production changes.

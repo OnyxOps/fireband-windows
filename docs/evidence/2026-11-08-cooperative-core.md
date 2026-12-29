@@ -8,7 +8,7 @@ M4G-WINDOWS-COOP-1 phase. This does not complete either assignment.
 - Original Windows baseline: `d5787528d895202b3b9d41bfd9ce10a3212c4e57`.
 - This slice begins after `6c203cc1ca1ab9a0aa50297be73f37079fc7f7e6`.
 - Companion inspected read-only: `e45cc8f20b3060e8231ecafc29c2417ee6f42040`.
-- Exact prior-milestone Windows CI: [42563399929](https://github.com/OnyxOps/fireband-windows/actions/runs/42563399929), passed including installer and packaged checks.
+- Exact prior-milestone Windows CI: [42563399929](https://github.com/cortezdemartino/palisade-windows/actions/runs/42563399929), passed including installer and packaged checks.
 
 | Canonical source | Git blob |
 | --- | --- |

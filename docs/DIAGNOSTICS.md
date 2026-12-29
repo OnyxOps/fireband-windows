@@ -1,8 +1,8 @@
 # Crash and failure diagnostics (Testing Center TC-02)
 
-Status: **implemented, not released.** Verified with simulated Electron objects (node tests) and
-with a real Electron 44.7.2 runtime on Linux (headless). **Not verified on Windows** or in a
-packaged, signed build. Nothing is sent anywhere by the desktop app itself.
+Status: **released, in every Fireband version.** Verified with simulated Electron objects (node tests) and
+with a real Electron 44.7.2 runtime on Linux (headless). It has no recorded test on
+Windows or in a packaged build. Nothing is sent anywhere by the desktop app itself.
 
 Specification and server side: project-palisade `docs/68-TESTING-CENTER.md` §16–§18,
 `docs/69-TC-CLIENT-INTEGRATION-HANDOFFS.md` (Electron), contract
@@ -12,14 +12,14 @@ keep the two identical).
 ## How it works
 
 ```
-Electron main (src/diagnostics)            hosted Palisade page (apps/web)          Testing Center
+Electron main (src/diagnostics)            hosted Fireband page (apps/web)          Testing Center
  monitor.cjs  detects failures   ──► store.cjs (PC, bounded) ──► bridge.cjs ──► page ──► consent? ──► POST /api/v1/tc/client/crashes
  crashReporter: local minidumps only (never uploaded)
 ```
 
 1. `monitor.cjs` detects failures with Electron's supported APIs and builds a crash or error
    summary in the Testing Center contract (enumerations and bounded values only).
-2. `store.cjs` keeps it on the PC in `%APPDATA%\Palisade\diagnostics\pending` (at most 20
+2. `store.cjs` keeps it on the PC in `%APPDATA%\Fireband\diagnostics\pending` (at most 20
    summaries, 256 KiB, 14 days; atomic writes; invalid or expired files are deleted).
 3. The main process never holds the person's Matrix session, so it cannot send anything. The
    signed-in page asks for pending summaries over the `palisade.diagnostics` bridge, sends them
@@ -87,7 +87,7 @@ Security features are never turned off to recover.
 
 ## Minidumps
 
-`crashReporter` writes Windows minidumps to `%APPDATA%\Palisade\Crashpad` (Electron's
+`crashReporter` writes Windows minidumps to `%APPDATA%\Fireband\Crashpad` (Electron's
 `crashDumps` path). They are **never uploaded**: `uploadToServer: false`, no submit URL, and the
 Testing Center has no dump endpoint (raw dump collection is blocked, project-palisade docs/68 §18).
 At start-up dumps older than 14 days are deleted and the total is kept under 64 MiB. Minidumps can
@@ -122,7 +122,7 @@ personal machines or production services without authorization.
 - **Summaries never leave the PC:** the person has not allowed crash reports for this account, or
   the installation does not accept them (Testing Center collection off or halted).
 - **Disk use:** at most 256 KiB of summaries and 64 MiB of minidumps; delete the `diagnostics` and
-  `Crashpad` folders in `%APPDATA%\Palisade` to clear them at any time.
+  `Crashpad` folders in `%APPDATA%\Fireband` to clear them at any time.
 
 ## Rollback
 
