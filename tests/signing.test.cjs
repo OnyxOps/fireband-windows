@@ -7,7 +7,7 @@ const os = require('node:os');
 const { generateKeyPairSync } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 
-async function fixture(run, { version = '0.2.2', brand = 'Palisade' } = {}) {
+async function fixture(run, { version = '0.2.2', brand = 'Fireband' } = {}) {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'palisade-signing-test-'));
   const secrets = await fs.mkdtemp(path.join(os.tmpdir(), 'palisade-test-keys-'));
   try {
@@ -94,16 +94,34 @@ test('rotation CLI requires predecessor authorization and retains original-key m
   });
 });
 
-test('the rename bridge keeps the old signed filename and verifies both identical setup assets', async () => {
-  await fixture(async ({ directory, installer, invoke }) => {
+test('every release signs the old filename and publishes both identical setup assets', async () => {
+  for (const version of ['0.3.9', '0.3.14', '1.0.0']) await fixture(async ({ directory, installer, invoke }) => {
     const signed = invoke('sign-release.cjs', [installer, 'out']);
     assert.equal(signed.status, 0, signed.stderr);
     const out = path.join(directory, 'out');
     const envelope = JSON.parse(await fs.readFile(path.join(out, 'release-v3.json')));
-    assert.equal(envelope.payload.filename, 'Palisade-Setup-0.3.9-x64.exe');
+    assert.equal(envelope.payload.filename, `Palisade-Setup-${version}-x64.exe`);
     assert.deepEqual(await fs.readFile(path.join(out, envelope.payload.filename)), await fs.readFile(installer));
     assert.equal(invoke('verify-release.cjs', ['out']).status, 0);
+    const sums = await fs.readFile(path.join(out, 'SHA256SUMS'), 'utf8');
+    for (const brand of ['Fireband', 'Palisade']) assert.match(sums, new RegExp(`^[a-f0-9]{64}  ${brand}-Setup-${version}-x64\\.exe$`, 'm'));
     await fs.appendFile(installer, 'tampering');
     assert.notEqual(invoke('verify-release.cjs', ['out']).status, 0);
-  }, { version: '0.3.9', brand: 'Fireband' });
+  }, { version });
+});
+
+test('signing refuses a setup that is not the Fireband build of this version', async () => {
+  await fixture(async ({ installer, invoke }) => {
+    const signed = invoke('sign-release.cjs', [installer, 'out']);
+    assert.notEqual(signed.status, 0);
+    assert.match(signed.stderr, /Expected the Fireband setup build/);
+  }, { version: '0.3.14', brand: 'Palisade' });
+});
+
+// The file name rule of Desktop 0.3.7 and 0.3.8 and Manager 1.0.3 and 1.0.4. Those copies are
+// installed and cannot change, so the release has to satisfy them.
+test('the release workflow publishes the only setup name that 0.3.7 and 0.3.8 accept', async () => {
+  const workflow = await fs.readFile(path.join(__dirname, '../.github/workflows/release.yml'), 'utf8');
+  assert.match(workflow, /\$setupAssets = @\("out\/Fireband-Setup-\$version-x64\.exe", "out\/Palisade-Setup-\$version-x64\.exe"\)/);
+  assert.match(workflow, /^ +out\/Palisade-Setup-\*-x64\.exe$/m);
 });

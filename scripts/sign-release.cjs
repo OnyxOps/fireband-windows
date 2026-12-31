@@ -22,11 +22,11 @@ const data = readFileSync(installer);
 const size = statSync(installer).size;
 if (data.length !== size) throw new Error('Installer changed while reading.');
 const builtFilename = path.basename(installer);
-// Deployed 0.3.8 desktop and 1.0.4 Manager require the old signed name.
-// The bridge installs validators that accept the Fireband name on later releases.
-const bridge = pkg.version === '0.3.9';
-const filename = bridge ? `Palisade-Setup-${pkg.version}-x64.exe` : builtFilename;
-if (bridge && builtFilename !== `Fireband-Setup-${pkg.version}-x64.exe`) throw Error('Expected the Fireband setup build for the bridge.');
+// Desktop 0.3.7 and 0.3.8 and Manager 1.0.3 and 1.0.4 accept only the old signed name, and always
+// look at the newest release. So every release signs the old name and publishes the same installer
+// under both. Later versions accept either name. Dropping the old name strands those copies again.
+const filename = `Palisade-Setup-${pkg.version}-x64.exe`;
+if (builtFilename !== `Fireband-Setup-${pkg.version}-x64.exe`) throw Error('Expected the Fireband setup build of this version.');
 const payload = normalisePayload({ schema: 1, channel: 'stable', version: pkg.version,
   filename, size,
   sha512: createHash('sha512').update(data).digest('base64'),
@@ -58,12 +58,12 @@ const notesPayload = bindDraft(draft, current);
 const notesEnvelope = { payload: notesPayload,
   signature: sign(null, notesBytes(notesPayload, current), privateKey).toString('base64') };
 verifyNotes(notesEnvelope, currentEnvelope, trusted, transitions);
-if (bridge) copyFileSync(installer, path.join(outputDir, filename));
+copyFileSync(installer, path.join(outputDir, filename));
 writeFileSync(dest, JSON.stringify({ payload, signature }, null, 2) + '\n', { flag: 'w' });
 writeFileSync(path.join(outputDir, 'release-v2.json'), JSON.stringify(envelope, null, 2) + '\n');
 writeFileSync(path.join(outputDir, 'release-v3.json'), JSON.stringify(currentEnvelope, null, 2) + '\n');
 writeFileSync(path.join(outputDir, NOTES_ASSET), JSON.stringify(notesEnvelope, null, 2) + '\n');
-writeFileSync(path.join(outputDir, 'SHA256SUMS'), `${modern.sha256}  ${modern.filename}\n`);
+writeFileSync(path.join(outputDir, 'SHA256SUMS'), `${modern.sha256}  ${builtFilename}\n${modern.sha256}  ${modern.filename}\n`);
 console.log(`Signed manifest: ${dest}`);
 
 // Desktop-only local signing remains supported. Production signs both artifacts.

@@ -1,7 +1,7 @@
 'use strict';
 const { isPalisadeUrl, mayGrantPermission } = require('./security-policy.cjs');
 
-function installSessionPolicy(profile, getContents) {
+function installSessionPolicy(profile, getContents, { onMicrophone = () => {} } = {}) {
   function trustedRequester(requester, details) {
     const contents = getContents();
     if (!contents || requester !== contents || contents.isDestroyed() ||
@@ -14,8 +14,10 @@ function installSessionPolicy(profile, getContents) {
     callback({ cancel: details.resourceType === 'mainFrame' && !isPalisadeUrl(details.url) });
   });
   profile.setPermissionRequestHandler((contents, permission, callback, details) => {
-    callback(trustedRequester(contents, details) && typeof details.requestingUrl === 'string' &&
-      mayGrantPermission(permission, contents.getURL(), details.mediaTypes));
+    const granted = trustedRequester(contents, details) && typeof details.requestingUrl === 'string' &&
+      mayGrantPermission(permission, contents.getURL(), details.mediaTypes);
+    if (granted && permission === 'media') onMicrophone();
+    callback(granted);
   });
   profile.setPermissionCheckHandler((contents, permission, requestingOrigin, details) => {
     if (!trustedRequester(contents, details) || !isPalisadeUrl(requestingOrigin)) return false;

@@ -8,7 +8,7 @@ Fireband's Windows desktop app opens **https://chat.fireband.app**. Source, supp
 | --- | --- |
 | Latest release | [Fireband 0.3.13](https://github.com/OnyxOps/fireband-windows/releases/tag/v0.3.13), published 2026-12-22, with Fireband Manager 1.0.5 |
 | Source | `fireband-windows-migration`, open as draft [pull request 1](https://github.com/OnyxOps/fireband-windows/pull/1). `main` does not hold the app yet |
-| Updates | Signed with Fireband's Ed25519 key. Copies on 0.3.9 or later update themselves. Copies on 0.3.7 or 0.3.8 need Fireband Manager once |
+| Updates | Signed with Fireband's Ed25519 key. Copies on 0.3.9 or later update themselves. Copies on 0.3.7 or 0.3.8 will do so again from the first release after 0.3.13; until then they need Fireband Manager once |
 | Windows publisher signature | None. Windows SmartScreen can warn about the download ([issue 13](https://github.com/OnyxOps/fireband-windows/issues/13)) |
 | Assist | On in release builds: screen sharing through the Windows picker, and remote mouse and keyboard after approval on the PC. Clipboard and file transfer are not included |
 | Not proven | No Windows build has passed the full checks since the move to this repository ([issue 3](https://github.com/OnyxOps/fireband-windows/issues/3)). Installing, upgrading and Assist have no recorded acceptance run on a real PC ([14](https://github.com/OnyxOps/fireband-windows/issues/14), [15](https://github.com/OnyxOps/fireband-windows/issues/15)) |

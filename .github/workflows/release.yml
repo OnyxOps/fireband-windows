@@ -167,7 +167,7 @@ jobs:
           name: signed-windows-release
           path: |
             out/Fireband-Setup-*-x64.exe
-            out/Palisade-Setup-0.3.9-x64.exe
+            out/Palisade-Setup-*-x64.exe
             out/release.json
             out/release-v2.json
             out/release-v3.json
@@ -216,8 +216,8 @@ jobs:
           $manager = Get-Content assets/manager-release.json -Raw | ConvertFrom-Json
           node -e "require('./scripts/bundle-manager.cjs').verifyManager(require('node:path').join('out', require('./assets/manager-release.json').filename)).catch(e => { console.error(e.message); process.exitCode = 1; })"
           if ($LASTEXITCODE -ne 0) { throw 'Release manager verification failed.' }
-          $setupAssets = @("out/Fireband-Setup-$version-x64.exe")
-          if ($version -eq '0.3.9') { $setupAssets += 'out/Palisade-Setup-0.3.9-x64.exe' }
+          # The old name keeps copies on 0.3.7 and 0.3.8 able to update (scripts/sign-release.cjs).
+          $setupAssets = @("out/Fireband-Setup-$version-x64.exe", "out/Palisade-Setup-$version-x64.exe")
           $managerAlias = Join-Path 'out' 'Fireband-Manager-x64.exe'
           Copy-Item -LiteralPath (Join-Path 'out' $manager.filename) -Destination $managerAlias
           $existing = gh release view $tag --json isDraft,targetCommitish | ConvertFrom-Json

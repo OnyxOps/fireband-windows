@@ -2,6 +2,12 @@
 
 Versions 0.3.7 and later are published in this repository. The entries below 0.3.7 describe Palisade releases made before the move. For the state of the current release, see [current status](docs/STATUS.md).
 
+## Unreleased
+
+- An update found when Fireband opens no longer restarts it after you have joined a call or while you share your screen or use Assist. The update stays ready under **Settings > Updates**. Installing on Quit waits in the same way.
+- Copies on 0.3.7 and 0.3.8 can update themselves again.
+- Settings > About & support no longer says that remote control is not enabled.
+
 ## 0.3.13 (2026-12-22)
 
 - Show an error when the Windows screen picker or capture fails, or when the selected source disappears. Closing the picker still cancels quietly.

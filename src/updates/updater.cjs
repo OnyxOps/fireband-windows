@@ -24,6 +24,7 @@ function createUpdateController(getWindow, onStatus = () => {}, {
   onAvailable = () => {}, fetchFn = globalThis.fetch, now = Date.now, beforeManager,
   native, journal: journalOverride, download = downloadInstaller, persistManifest = writeManifest,
   preferences = () => loadSettings(app.getPath('userData')), canInstallOnQuit = () => true,
+  canRestartAtLaunch = canInstallOnQuit,
 } = {}) {
   if (typeof beforeManager !== 'function') throw Error('Exit preparation hook required');
   const supported = () => app.isPackaged && process.platform === 'win32';
@@ -191,10 +192,11 @@ function createUpdateController(getWindow, onStatus = () => {}, {
         }
       }
     });
-    if (startup && result && preferences().autoCheck && preferences().autoDownload && !paused() && canInstallOnQuit()) {
+    if (startup && result && preferences().autoCheck && preferences().autoDownload && !paused() && canRestartAtLaunch()) {
       if (shouldDownload) await downloadUpdate();
-      if (verified && preferences().autoCheck && preferences().autoDownload && !paused() && canInstallOnQuit()) {
-        await restart();
+      if (verified && preferences().autoCheck && preferences().autoDownload && !paused()) {
+        if (canRestartAtLaunch()) await restart({ allowed: canRestartAtLaunch });
+        else hold();
       }
     } else if (shouldDownload) void downloadUpdate();
     return result;
@@ -237,7 +239,13 @@ function createUpdateController(getWindow, onStatus = () => {}, {
     });
   }
 
-  async function restart({ onQuit = false } = {}) {
+  // The update stays ready. Only the person, Quit or the next launch installs it from here.
+  function hold() {
+    publish('staged', 'Fireband ' + verified.version + ' is ready. Choose Restart to update when it suits you.', 100);
+  }
+
+  // `allowed` guards restarts nobody asked for. A click on Restart to update passes none.
+  async function restart({ onQuit = false, allowed = () => true } = {}) {
     if (!native || !verified || active() || stopped) return false;
     const result = await perform('restart', async signal => {
       const stage = journal.get().stage;
@@ -255,6 +263,8 @@ function createUpdateController(getWindow, onStatus = () => {}, {
         const receipt = await native.inspect(stage.id, { signal });
         if (!matches(receipt, stage)) throw Error('Stage verification failed.');
         signal.throwIfAborted();
+        // A call can start while the release is rechecked. After this point Assist is closed.
+        if (!allowed()) { hold(); return false; }
         publish('awaiting-safe-restart', 'preparing to restart…');
         try {
           const preparation = beforeManager('update');
@@ -362,7 +372,7 @@ function createUpdateController(getWindow, onStatus = () => {}, {
     if (handoffAcknowledged) return true;
     if (operation?.kind === 'restart') return operation.result;
     if (native && verified && !active() && !paused() && preferences().installOnQuit && canInstallOnQuit())
-      return restart({ onQuit: true });
+      return restart({ onQuit: true, allowed: canInstallOnQuit });
     return false;
   }
   function resume() {

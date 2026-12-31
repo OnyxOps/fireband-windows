@@ -37,8 +37,8 @@ Updates uses the built-in signed updater as the normal workflow. With automatic 
 and downloads on, an update found at launch installs and restarts Fireband by itself.
 An update found later waits for **Restart to update**. Both wait for assistance cleanup
 and profile saving. The optional ready-update-on-quit preference reopens Fireband after
-installation. A native screen share or a call does not postpone either one; see
-[current status](STATUS.md#updates). Pause lasts 24 hours. Preference changes preserve the current
+installation. After 0.3.13, a call, a screen share or an Assist
+session postpones both; see [automatic updates](AUTOMATIC-UPDATES.md#calls-screen-shares-and-assist). Pause lasts 24 hours. Preference changes preserve the current
 updater operation's existing safety rules.
 
 **Having trouble updating?** contains **Open Update Manager**, for installed-app
@@ -83,8 +83,8 @@ See [the UX evidence](evidence/2026-11-14-windows-ux-1.md).
 
 Release builds start the native Assist helper with the app. Settings has no switch for it.
 **About & support** shows its live status, for example "Awaiting native consent" or
-"Remote control active". The hint below it in 0.3.13, which says remote control is not enabled
-in the standard Windows app, is out of date and needs an app change.
+"Remote control active". The hint below it says that someone can control this PC only after you
+allow it here. In 0.3.13 it still says, wrongly, that remote control is not enabled.
 
 Screen sharing uses the Fireband picker and a Windows confirmation. Remote mouse and keyboard
 need a separate approval on this PC for every session. Accepting a call, sharing a screen,

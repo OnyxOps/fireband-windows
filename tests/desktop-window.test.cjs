@@ -184,6 +184,7 @@ test('tray close stays silent, explicit notification click restores the app, and
     if (name === './windows-notification-branding.cjs') return { APP_ID: 'org.onyxops.palisade', ensureNotificationBranding: async () => {} };
     if (name === './windows-app-registration.cjs') return require('../src/windows-app-registration.cjs');
     if (name === './chat-notifications.cjs') return { installChatNotifications() {} };
+    if (name === './call-activity.cjs') return { createCallActivity: () => require('../src/call-activity.cjs').createCallActivity({ ipc: new EventEmitter() }) };
     if (name === './session-policy.cjs') return require('../src/session-policy.cjs');
     if (name === './assist/bridge.cjs') return { installAssistBridge: () => ({ dispose() {} }) };
     if (name === './assist/source-picker.cjs') return { chooseSource() {} };

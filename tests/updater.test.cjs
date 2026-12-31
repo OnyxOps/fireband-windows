@@ -7,7 +7,7 @@ const path = require('node:path');
 const { EventEmitter } = require('node:events');
 async function harness({ response = 0, fail = false, release = null, networkFail = false, pending = false, packaged = true,
   realTransport, publicKey, beforeManager = async () => {}, copyWait, native, download, stage, prefs = {},
-  canInstallOnQuit } = {}) {
+  canInstallOnQuit, canRestartAtLaunch } = {}) {
   const calls = [], prompts = [], statuses = [];
   let quit = 0, clock = 0, networkCalls = 0;
   let record = { stage, history: [], lastCheck: 0 };
@@ -54,7 +54,7 @@ async function harness({ response = 0, fail = false, release = null, networkFail
     } };
   vm.runInNewContext(await fs.readFile(path.join(__dirname, '../src/updates/updater.cjs'), 'utf8'), context);
   const controller = context.module.exports.createUpdateController(() => null, value => statuses.push(value), { now: () => clock,
-    beforeManager, native, journal, download, canInstallOnQuit,
+    beforeManager, native, journal, download, canInstallOnQuit, canRestartAtLaunch,
     preferences: () => ({ autoCheck: true, autoDownload: true, snoozeUntil: 0, ...prefs }),
     persistManifest: async (dir, envelope) => { calls.push(['write-manifest', dir, envelope]); },
     onAvailable: manifest => offers.push({ manifest }),
@@ -362,4 +362,29 @@ test('launch installs a newer verified release without a click and respects the 
     assert.equal(h.prompts.length, 0);
     h.controller.stop();
   }
+});
+
+test('a call that starts while a launch update is prepared keeps Fireband running with the update ready', async () => {
+  // Allowed at the check, then refused before the restart, or during its final recheck.
+  for (const allowedChecks of [1, 2]) {
+    let checks = 0, preparations = 0;
+    const h = await nativeHarness({ canRestartAtLaunch: () => ++checks <= allowedChecks, beforeManager: async () => { preparations++; } });
+    h.controller.start(); await h.settle(); await h.settle();
+    assert.equal(checks, allowedChecks + 1);
+    assert.equal(h.activity.includes('apply'), false); assert.equal(preparations, 0); assert.equal(h.quit(), 0);
+    assert.equal(h.controller.notesState().updatePhase, 'staged');
+    assert.equal(h.controller.notesState().updateCanRestart, true);
+    assert.match(h.statuses.at(-1), /ready\. Choose Restart to update when it suits you/);
+    // The person's own click is not held back.
+    assert.equal(await h.controller.restart(), true); assert.equal(h.quit(), 1);
+    h.controller.stop();
+  }
+});
+
+test('a call that starts during the final recheck on Quit stops the installation', async () => {
+  let checks = 0;
+  const h = await nativeHarness({ prefs: { installOnQuit: true }, canInstallOnQuit: () => ++checks === 1 });
+  await h.controller.check(); await h.settle();
+  assert.equal(await h.controller.onQuit(), false);
+  assert.equal(checks, 2); assert.equal(h.activity.includes('apply'), false);
 });

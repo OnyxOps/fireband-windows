@@ -38,16 +38,15 @@ The older `palisade.assist.bridge` v1 description still answers "unavailable" an
 - Nothing on screen outside Fireband shows that a helper has control. Stop with **Stop Assist** in the tray menu or Ctrl+Alt+Shift+F10 ([issue 2](https://github.com/OnyxOps/fireband-windows/issues/2)).
 - Minimizing Fireband or closing it to the tray ends a screen share ([issue 4](https://github.com/OnyxOps/fireband-windows/issues/4)).
 - The helper is not told whether control is shared or helper-only ([issue 11](https://github.com/OnyxOps/fireband-windows/issues/11)).
-- Settings > About & support in 0.3.13 still says remote control is not enabled in the standard Windows app. That sentence is out of date and needs an app change.
+- Settings > About & support in 0.3.13 still says remote control is not enabled in the standard Windows app. That is wrong. It is corrected in the source and ships with the next release.
 
 ## Updates
 
 - The app checks at launch, every six hours and after waking if a check is overdue.
-- With automatic checks and downloads on, an update found at launch is downloaded, verified and installed, and Fireband restarts by itself. The Settings text saying a download does not restart Fireband is not accurate for that case.
+- With automatic checks and downloads on, an update found at launch is downloaded, verified and installed, and Fireband restarts by itself. The Settings text in 0.3.13 saying a download does not restart Fireband is not accurate for that case; the next release corrects it.
 - An update found later is downloaded and waits for **Restart to update**.
-- The check that postpones an update during screen sharing reads an older capture component that release builds leave off. A native share or a call therefore does not hold back a restart. [Issue 14](https://github.com/OnyxOps/fireband-windows/issues/14) requires that it does.
-
-- Copies on 0.3.7 and 0.3.8 cannot take the current release by themselves. They accept only the old `Palisade-Setup` file name, which was last published with 0.3.9, and they always look at the newest release. Run the current Fireband Manager once.
+- In 0.3.13, a native share or a call does not hold back that restart. The source now does, for calls, shares and Assist ([how](AUTOMATIC-UPDATES.md#calls-screen-shares-and-assist)). It ships with the next release and is not yet proven on Windows ([issue 14](https://github.com/OnyxOps/fireband-windows/issues/14)).
+- Copies on 0.3.7 and 0.3.8 cannot take the current release by themselves. They accept only the old `Palisade-Setup` file name, which was last published with 0.3.9, and they always look at the newest release. The next release is signed under that name again, so they can then update themselves. Until then, run the current Fireband Manager once.
 
 ## What has not been proven
 
