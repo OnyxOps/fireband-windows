@@ -15,6 +15,7 @@ function setup({ enabled = true, clipboardImageReceive = false, clipboardSync = 
   let peerOptions, peerClosed = 0, nativePeer = async operation => operation.action === 'prepare'
     ? { attempt: 'A'.repeat(43), helperTransport: 'sha-256 ' + Array(32).fill('AB').join(':'), profile: 'legacy', resources: false, resourceChannels: [], generation: 'G'.repeat(43), sourceOperation: 'capture_fixture_01' }
     : operation.action === 'seal' ? { transportSignature: 'B'.repeat(86) } : ['observed', 'check'].includes(operation.action) ? { ready: true, inputReady: true, inputAllowed: true } : {};
+  let capture = null;
   let options, closed = 0, disposed = 0, fence = null, onStart = async () => ({ operation: 'capture_fixture_01' });
   const lost = new AbortController();
   const channel = {
@@ -57,7 +58,7 @@ function setup({ enabled = true, clipboardImageReceive = false, clipboardSync = 
       } };
       if (name === './capture-publication.cjs') return { createCapturePublication: value => {
         options = value;
-        return { dispose() { disposed++; }, dispatch: (...args) => onStart(...args), isCurrent: () => false };
+        return { dispose() { disposed++; }, dispatch: (...args) => onStart(...args), isCurrent: () => false, status: () => ({ operation: capture }) };
       } };
       return require(name);
     },
@@ -73,6 +74,7 @@ function setup({ enabled = true, clipboardImageReceive = false, clipboardSync = 
     health: value => { captureHealth = value; },
     text: value => { text=value; }, textCalls, outbound, statuses,
     peerOptions: () => peerOptions, peerClosed: () => peerClosed, peerRequests, nativePeer: value => { nativePeer = value; },
+    capture: value => { capture = value; },
     lose: () => lost.abort(), disposed: () => disposed,
     fence: value => { fence = value; }, onStart: value => { onStart = value; } };
 }
@@ -649,4 +651,15 @@ test('a resource-only session is natively bootstrapped before prepare without fa
   assert.equal(attempts, 2); assert.equal(h.peerOptions(), undefined);
   assert.equal(h.requests.some(v => v.request.op === 'grant.offer'), false);
   await h.runtime.stopAll();
+});
+
+test('a share or an open helper connection counts as a session until it has ended', async () => {
+  const h = await textRuntime(); // Resources only, so no share is needed.
+  assert.equal(h.runtime.captureActive(), false); assert.equal(h.runtime.sessionActive(), true);
+  await h.runtime.stopAll(); await turn();
+  assert.equal(h.runtime.sessionActive(), false);
+  const shared = setup(); await shared.runtime.ready;
+  assert.equal(shared.runtime.sessionActive(), false);
+  shared.capture('capture_fixture_01'); assert.equal(shared.runtime.sessionActive(), true);
+  shared.capture(null); assert.equal(shared.runtime.sessionActive(), false);
 });

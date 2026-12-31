@@ -47,6 +47,7 @@ The signed v3 payload binds the stable version, exact installer filename, SHA-25
 Publish exactly these assets under the matching version tag:
 
 - `Fireband-Setup-<version>-x64.exe`
+- `Palisade-Setup-<version>-x64.exe`: the same installer under the name the manifests sign, for copies on 0.3.7 and 0.3.8
 - `release.json`: original envelope and SHA-512 format
 - `release-v2.json`: SHA-256 format
 - `release-v3.json`: signed URL and authenticated transition chain
@@ -101,7 +102,7 @@ Fireband Desktop 0.3.7 and Manager 1.0.3, and all later versions, pin the Fireba
 
 `47eb317044be785871acb65fe49182f7efb04f5076284c9c132d7d52fad0685e`
 
-The earlier fingerprints above describe historical builds. There is no signed transition from those keys to the Fireband key. Users must manually install the new Manager and use it to install the matching Fireband desktop build once. Releases signed by the new key can update those installations. One exception: 0.3.7 and 0.3.8 accept only the `Palisade-Setup` file name, last published with 0.3.9, so those two versions need one more Manager run. Keep the private key outside the repository and out of release assets.
+The earlier fingerprints above describe historical builds. There is no signed transition from those keys to the Fireband key. Users must manually install the new Manager and use it to install the matching Fireband desktop build once. Releases signed by the new key can update those installations. One exception: 0.3.7 and 0.3.8 accept only the `Palisade-Setup` file name, last published with 0.3.9, so those two versions cannot take 0.3.10 to 0.3.13. `scripts/sign-release.cjs` signs that name again for every later release and writes the second file, and `verify-release.cjs` refuses a release without it. Do not drop the old name while such copies may exist. Keep the private key outside the repository and out of release assets.
 
 ## Windows publisher for new Fireband releases
 

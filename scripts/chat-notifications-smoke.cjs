@@ -26,6 +26,23 @@ app.whenReady().then(async () => {
   await waitForCount(2); assert.equal(snapshots.at(-1).baseline, false);
   await desktop.contents.executeJavaScript('document.getElementById("dm").setAttribute("aria-label", "Direct messages")');
   await waitForCount(0);
+  // The hosted page's own call markup (fireband-app: CommunicationDock, FloatingCall, CallOverlay).
+  const calls = [];
+  ipcMain.on('palisade:call-state', (event, value) => { if (event.sender === desktop.contents) calls.push(value); });
+  const show = async (html, expected) => {
+    await desktop.contents.executeJavaScript(`(document.getElementById('call') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'call' }))).innerHTML = ${JSON.stringify(html)}; 0`);
+    await pause(400); assert.equal(calls.at(-1) ?? false, expected, html);
+  };
+  const dock = phase => `<section class="voice-strip" data-phase="${phase}"></section>`;
+  for (const [html, expected] of [[dock('connected'), true], [dock('failed'), false], [dock('connecting'), true], ['', false],
+    ['<button aria-label="Disconnect from voice"></button>', true], ['', false],
+    ['<div class="call-overlay"><section class="call-card call-card--incoming"></section></div>', true],
+    ['<div class="call-overlay"><section class="call-card call-card--ended"></section></div>', false],
+    ['<div class="call-overlay"><section class="call-card call-card--video"></section></div>', true],
+    ['<div class="call-overlay"><section class="call-card call-card--missed"></section></div>', false]]) await show(html, expected);
+  await show(dock('connected'), true);
+  await desktop.contents.executeJavaScript("document.querySelector('.voice-strip').setAttribute('data-phase', 'removed')");
+  await pause(400); assert.equal(calls.at(-1), false, 'A changed phase alone ends the call');
   const unread = nativeImage.createFromPath(path.join(root, 'assets/icon-unread.png'));
   if (process.env.PALISADE_WINDOW_SMOKE_ASAR) {
     const brandingIcon = nativeImage.createFromPath(path.join(path.dirname(root), 'notification-icon.png'));
@@ -35,6 +52,6 @@ app.whenReady().then(async () => {
   const pixels = unread.toBitmap();
   let red = 0; for (let i = 0; i < pixels.length; i += 4) if (pixels[i+2] > 200 && pixels[i+1] < 120 && pixels[i] < 120 && pixels[i+3] > 0) red++;
   assert.ok(red > 100, 'Unread icon must contain bright red markings');
-  fs.writeFileSync(path.join(__dirname, '../out/chat-notifications-result.json'), JSON.stringify({ passed: true, baseline: true, unreadAndRead: true, noPageBridge: true, redMarkings: true }));
+  fs.writeFileSync(path.join(__dirname, '../out/chat-notifications-result.json'), JSON.stringify({ passed: true, baseline: true, unreadAndRead: true, noPageBridge: true, callState: true, redMarkings: true }));
   owner.destroy(); clearTimeout(deadline); app.exit(0);
 }).catch(error => { console.error(error); owner?.destroy(); clearTimeout(deadline); app.exit(1); });

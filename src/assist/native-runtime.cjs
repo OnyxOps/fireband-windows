@@ -720,6 +720,9 @@ function createNativeRuntime({ lifecycle, binary, manifestFile, probe = false, c
   }
   return Object.freeze({ dispatch, stopAll,
     stopCapture: async (reason = 'local-stop') => publication?.stop(reason),
-    captureActive: () => Boolean(publication?.status().operation), ready: configured.then(() => undefined) });
+    captureActive: () => Boolean(publication?.status().operation),
+    // A share, or a helper connection that is still open.
+    sessionActive: () => Boolean(publication?.status().operation) || [...peers.values()].some(entry => !entry.closed),
+    ready: configured.then(() => undefined) });
 }
 module.exports = { createNativeRuntime };

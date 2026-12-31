@@ -42,7 +42,7 @@ test('isolated unread observer ignores preview, channel duplicates and invitatio
   const rail = { querySelector: () => live ? {} : null, querySelectorAll: () => buttons.map(button => ({ classList: { contains: () => button.invite === true }, getAttribute: () => button.label, querySelector: () => button.label.includes(' unread') ? {} : null })) };
   const context = { require: () => ({ ipcRenderer: { send: (channel, value) => { assert.equal(channel, 'palisade:unread-state'); sent.push(value); } } }),
     window: { addEventListener: (name, callback) => { if (name === 'DOMContentLoaded') ready = callback; } },
-    document: { documentElement: {}, querySelector: () => rail }, Date: { now: () => clock },
+    document: { documentElement: {}, querySelector: selector => selector === 'nav[aria-label="Workspaces"]' ? rail : null }, Date: { now: () => clock },
     MutationObserver: class { constructor(callback) { mutation = callback; } observe() {} disconnect() {} },
     setTimeout: callback => { callback(); return 1; }, clearTimeout() {},
   };

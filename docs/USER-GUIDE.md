@@ -19,16 +19,16 @@ Search for **Fireband** in Start, then use **Pin to Start** or **Pin to taskbar*
 
 Fireband checks for signed stable releases when it opens, every six hours while it runs, and after waking if a check is overdue. After a network failure it tries again, with a longer delay each time.
 
-- **An update found when Fireband opens** is downloaded, verified and installed, and Fireband restarts by itself.
+- **An update found when Fireband opens** is downloaded, verified and installed, and Fireband restarts by itself. In versions after 0.3.13 it does not restart once you have joined a call, or while you share your screen or use Assist. The update then waits for **Restart to update** or the next time you open Fireband.
 - **An update found later** is downloaded in the background. Open **Settings > Updates** and choose **Restart to update** when it suits you.
 
-Fireband does not hold back the restart at launch for a call or a screen share you start in the meantime. To decide yourself, turn off **Download updates in the background** or **Check for updates automatically**. **Pause for 24 hours** postpones both, **Check now** checks at once and **Cancel download** stops a running download. **Install a ready update when I quit** is optional and off by default.
+Version 0.3.13 and earlier do not hold back that restart for a call or a screen share. To decide yourself, turn off **Download updates in the background** or **Check for updates automatically**. **Pause for 24 hours** postpones both, **Check now** checks at once and **Cancel download** stops a running download. **Install a ready update when I quit** is optional and off by default.
 
 Before an update restarts Fireband, the app verifies the release again, ends any Assist session and saves your profile. If that does not finish, the restart is postponed and Fireband stays open.
 
 **What's new** shows signed release notes, and keeps the ones it has verified for offline reading. When notes are missing or fail verification, it says so.
 
-**Copies on 0.3.7 or 0.3.8** cannot install the current release by themselves. Download and run the current Fireband Manager once. Palisade copies also need the Manager.
+**Copies on 0.3.7 or 0.3.8** cannot install 0.3.13 by themselves. They can update again from the next release. To update now, download and run the current Fireband Manager once. Palisade copies also need the Manager.
 
 Use **Open Update Manager** under **Settings > Updates > Having trouble updating?** to inspect or repair an installation. Fireband asks before it closes. If the Manager cannot open, Fireband stays running; download the Manager from GitHub Releases instead. Do not clear the profile to fix an update.
 
@@ -93,7 +93,7 @@ After you allow it, choose how to work together:
 
 Sending clipboard text, images or files through the Windows app is not included in release builds.
 
-Settings > About & support shows the current Assist status. In 0.3.13 that page also says remote control is not enabled in the standard Windows app. That sentence is out of date.
+Settings > About & support shows the current Assist status. In 0.3.13 that page also says remote control is not enabled in the standard Windows app. That is wrong, and later versions no longer say it.
 
 If sharing is unavailable, check the Assist status there. **Native endpoint unavailable** or **Cleanup failed** means the helper did not start. Quit Fireband and open it again. Calls and messages work without it.
 

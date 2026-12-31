@@ -6,6 +6,7 @@ const { verifyNotes, NOTES_ASSET } = require('../src/updates/notes.cjs');
 async function main() {
   const directory = process.argv[2] || 'out';
   const key = readFileSync(path.join(__dirname, '../assets/update-public-key.pem'));
+  const built = `Fireband-Setup-${require('../package.json').version}-x64.exe`;
   const legacy = verifyEnvelope(JSON.parse(readFileSync(path.join(directory, 'release.json'))), key);
   const modern = verifyEnvelope(JSON.parse(readFileSync(path.join(directory, 'release-v2.json'))), key);
   const transitions = JSON.parse(readFileSync(path.join(__dirname, '../assets/update-key-transitions.json'), 'utf8'));
@@ -17,11 +18,15 @@ async function main() {
       legacy.sha512 !== modern.sha512 || current.sha512 !== modern.sha512 || current.sha256 !== modern.sha256 ||
       legacy.size !== modern.size || current.size !== modern.size ||
       !await verifyDownloadedFile(path.join(directory, current.filename), current) ||
-      readFileSync(path.join(directory, 'SHA256SUMS'), 'utf8') !== `${modern.sha256}  ${modern.filename}\n`) {
+      readFileSync(path.join(directory, 'SHA256SUMS'), 'utf8') !==
+        `${modern.sha256}  ${built}\n${modern.sha256}  ${modern.filename}\n`) {
     throw new Error('Release artifacts failed verification.');
   }
-  if (modern.version === '0.3.9' &&
-      !await verifyDownloadedFile(path.join(directory, 'Fireband-Setup-0.3.9-x64.exe'), current)) {
+  // Without the old signed name, copies on 0.3.7 and 0.3.8 cannot update (sign-release.cjs).
+  if ([legacy, modern, current].some(({ filename }) => filename !== `Palisade-Setup-${modern.version}-x64.exe`)) {
+    throw new Error('Release manifests must sign the compatibility installer name.');
+  }
+  if (!await verifyDownloadedFile(path.join(directory, built), current)) {
     throw new Error('Fireband setup must match the signed compatibility installer.');
   }
   if (process.argv.includes('--require-manager')) {

@@ -1,6 +1,6 @@
 # Automatic updates
 
-Current behavior, from `src/updates/updater.cjs` in 0.3.13. For the installation itself, see [the native updater](NATIVE-UPDATER.md).
+Current behavior, from `src/updates/updater.cjs`. What changed after 0.3.13 is marked. For the installation itself, see [the native updater](NATIVE-UPDATER.md).
 
 ## When it checks
 
@@ -12,7 +12,7 @@ Checks accept stable releases only, compare versions, and require the pinned Ed2
 
 | Situation | Result |
 | --- | --- |
-| Found at launch, automatic checks and downloads on | Downloads, verifies, installs and restarts Fireband |
+| Found at launch, automatic checks and downloads on | Downloads, verifies, installs and restarts Fireband, unless you are busy (see below) |
 | Found later, automatic downloads on | Downloads and verifies, then waits for **Restart to update** |
 | Automatic downloads off | Waits for **Download update** |
 | **Install a ready update when I quit** on (off by default) | Installs on Quit and reopens Fireband |
@@ -20,9 +20,22 @@ Checks accept stable releases only, compare versions, and require the pinned Ed2
 
 Every installation verifies the release again and waits for Assist cleanup and profile saving. If either fails, the restart is postponed and Fireband stays open.
 
-The code also asks whether a screen share is active before it restarts at launch or installs on Quit. That question goes to the older capture component, which release builds leave off, so a native share or a call does not postpone the restart. [Issue 14](https://github.com/OnyxOps/fireband-windows/issues/14) tracks this requirement.
+### Calls, screen shares and Assist
 
-Copies on 0.3.7 and 0.3.8 accept only the `Palisade-Setup` file name and cannot take releases after 0.3.9. Run the current Fireband Manager once on them.
+From the first release after 0.3.13, no update installs by itself while a call rings, connects or runs, while a screen is shared, or while an Assist connection is open. This covers the restart at launch and **Install a ready update when I quit**. It is checked before the download, after it, and once more after the release is verified again, just before Assist is closed.
+
+The restart at launch is also skipped once a call or the microphone has been used since Fireband started, even if the call is over. The update then waits for **Restart to update**, for Quit if that setting is on, or for the next launch. A click on **Restart to update** is never held back.
+
+The app learns about calls in two ways (`src/call-activity.cjs`):
+
+- The isolated preload reports yes or no from the call controls the hosted page shows: `.voice-strip[data-phase]`, the "Disconnect from voice" button and `.call-overlay .call-card`. If the web app renames these, update `src/chat-notifications-preload.cjs` and its smoke test.
+- The permission handler notes that a microphone request was granted. This does not depend on the page's markup.
+
+In 0.3.13 and earlier, neither a call nor a native share holds back these restarts. Refusing to install during a call, a share or an Assist session still has to be proven on Windows ([issue 14](https://github.com/OnyxOps/fireband-windows/issues/14)).
+
+### Copies on 0.3.7 and 0.3.8
+
+These copies accept only the `Palisade-Setup` file name and always look at the newest release, so they cannot take 0.3.10 to 0.3.13. Releases after 0.3.13 sign that name and publish the same installer under both names, so these copies can update themselves again. Until such a release is out, run the current Fireband Manager once on them.
 
 ## Notifications and notes
 
@@ -30,4 +43,4 @@ A check notifies once per available version while Fireband runs. Clicking the no
 
 ## Tests
 
-Automated tests cover timers, retries, resume, cancellation, concurrency, authenticated offers, tampering, prereleases and downgrade suppression. Sleep and resume over several hours, and a real installed update, have no recorded test.
+Automated tests cover calls that start before or during preparation, timers, retries, resume, cancellation, concurrency, authenticated offers, tampering, prereleases and downgrade suppression. Sleep and resume over several hours, and a real installed update, have no recorded test.

@@ -19,6 +19,7 @@ const { installNativeBridge } = require('./assist/native-bridge.cjs');
 const { createNativeRuntime } = require('./assist/native-runtime.cjs');
 const { packagedGuardianPaths } = require('./assist/guardian.cjs');
 const { createAssistLifecycle, createExitPreparation, installQuitBarrier } = require('./assist/lifecycle.cjs');
+const { createCallActivity } = require('./call-activity.cjs');
 const { installChatNotifications } = require('./chat-notifications.cjs');
 const { createDesktopWindow } = require('./desktop-window.cjs');
 const { createStore: createDiagnosticsStore } = require('./diagnostics/store.cjs');
@@ -61,6 +62,7 @@ let notificationStatus = 'No desktop notifications sent yet.';
 let deviceFeedback = '', deviceFeedbackError = false;
 // Testing Center crash detection (src/diagnostics): local only; started after the instance lock.
 let diagnostics = null, diagnosticsStore = null, diagnosticsBridge = null, desktopTelemetry = null, lastUpdatePhase = '';
+const callActivity = createCallActivity();
 const assistLifecycle = createAssistLifecycle();
 // The live native coordinator must register its own retained child-exit holder
 // before admitting authority. This holder covers the existing capture lifecycle.
@@ -185,7 +187,9 @@ if (!app.requestSingleInstanceLock()) {
       lastUpdatePhase = phase;
       if (changed) { updateTrayMenu(); createApplicationMenu(); }
       refreshDeviceSettings?.();
-    }, { native, beforeManager: prepareForExit, preferences: () => desktopSettings, canInstallOnQuit: () => !assistCapture?.busy(),
+    }, { native, beforeManager: prepareForExit, preferences: () => desktopSettings, canInstallOnQuit: mayInstallUpdate,
+      // Someone who has already joined a call since launch keeps their session, even between calls.
+      canRestartAtLaunch: () => mayInstallUpdate() && !callActivity.usedSinceLaunch(),
       onAvailable: (manifest) => notifyDesktop('Fireband ' + manifest.version + ' is available.', openUpdateSettings) });
     createApplicationMenu();
     updaterController.start();
@@ -196,6 +200,11 @@ if (!app.requestSingleInstanceLock()) {
   app.on('window-all-closed', () => {
     if (!keepRunningInTray) app.quit();
   });
+}
+
+// An update never interrupts a call, a screen share or an Assist session on its own.
+function mayInstallUpdate() {
+  return !callActivity.active() && !assistCapture?.busy() && nativeAssistRuntime?.sessionActive() !== true;
 }
 
 function createMainWindow(profile, startupVerified) {
@@ -293,7 +302,8 @@ function createMainWindow(profile, startupVerified) {
   assistCapture = createCaptureController({ enabled: captureEnabled && startupVerified, getContents: () => contents, getWindow: () => window,
     enumerate: options => desktopCapturer.getSources(options), choose: chooseSource, onState: () => updateTrayMenu(),
     revoke: () => { if (!contents.isDestroyed()) { diagnostics?.expectRendererExit(); contents.forcefullyCrashRenderer(); contents.reload(); } } });
-  installSessionPolicy(profile, () => mainContents);
+  installSessionPolicy(profile, () => mainContents, { onMicrophone: callActivity.microphoneGranted });
+  callActivity.watch(contents);
   assistBridge = installAssistBridge(contents, { desktopVersion: app.getVersion() });
   if (nativeEndpointEnabled && app.isPackaged && startupVerified) {
     if (!nativeAssistRuntime) nativeAssistRuntime = createNativeRuntime({ lifecycle: assistLifecycle,

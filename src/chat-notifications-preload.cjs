@@ -20,6 +20,19 @@ function report() {
   previous = count;
 }
 
+// Only whether a call is on screen, for the updater (call-activity.cjs). The hosted page shows a
+// call in the voice dock, the floating window, the channel page or the direct call card.
+let inCall = false;
+const CALL_ENDED = ['idle', 'failed', 'removed', 'permission-denied'];
+function reportCall() {
+  const dock = document.querySelector('.voice-strip[data-phase]');
+  const next = Boolean((dock && !CALL_ENDED.includes(dock.getAttribute('data-phase'))) ||
+    document.querySelector('button[aria-label="Disconnect from voice"]') ||
+    document.querySelector('.call-overlay .call-card:not(.call-card--ended):not(.call-card--missed)'));
+  if (next !== inCall) ipcRenderer.send('palisade:call-state', next);
+  inCall = next;
+}
+
 // Separately negotiated native channel. Production passes no enabling argument
 // until its compiled coordinator, native authority and acceptance gates are met.
 const nativeOriginArgument = typeof process !== 'undefined' && Array.isArray(process.argv)
@@ -90,9 +103,9 @@ if (typeof process !== 'undefined' && process.isMainFrame && location.origin ===
   }, { once: true });
 }
 window.addEventListener('DOMContentLoaded', () => {
-  const observer = new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(report, 150); });
-  observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label', 'class'] });
-  report();
+  const observer = new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(() => { report(); reportCall(); }, 150); });
+  observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-label', 'class', 'data-phase'] });
+  report(); reportCall();
   window.addEventListener('unload', () => { observer.disconnect(); clearTimeout(timer); }, { once: true });
 }, { once: true });
 

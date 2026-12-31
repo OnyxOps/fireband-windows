@@ -100,19 +100,20 @@ The [release workflow](../.github/workflows/release.yml) installs locked depende
 Required release assets:
 
 - `Fireband-Setup-<version>-x64.exe`
+- `Palisade-Setup-<version>-x64.exe`: the same installer under the name the manifests sign, for copies on 0.3.7 and 0.3.8
 - `release.json`: v1 signed SHA-512 manifest for clients using this format and the current trust anchor
 - `release-v2.json`: v2 signed SHA-256 and SHA-512 manifest for clients using this format and the current trust anchor
 - `release-v3.json`: signed download URL and authenticated transition chain, required by every Fireband release
 - `release-notes-v1.json`: signed release notes
 - `Fireband-Manager-<version>-x64.exe` and a copy named `Fireband-Manager-x64.exe`
 - `manager-update-v1.json`: signed update information for the Manager
-- `SHA256SUMS`: conventional installer checksum
+- `SHA256SUMS`: conventional checksum of both installer names
 
 Do not upload unsigned or unverified replacement assets under an existing version. Publish a new tag and version for each release. GitHub Releases must remain publicly downloadable; a private repository requires another authenticated distribution design.
 
 ## Compatibility and response
 
-Fireband 0.3.7 introduced a new update signing key, so every Palisade installation needs one manual run of Fireband Manager. Copies on 0.3.7 and 0.3.8 accept only the `Palisade-Setup` file name, last published with 0.3.9, and also need one Manager run. The application ID `org.onyxops.palisade` and the `persist:palisade-desktop` browser partition name are unchanged, but the profile now lives in `%APPDATA%\Fireband`. Verify upgrades in Windows testing.
+Fireband 0.3.7 introduced a new update signing key, so every Palisade installation needs one manual run of Fireband Manager. Copies on 0.3.7 and 0.3.8 accept only the `Palisade-Setup` file name, which 0.3.10 to 0.3.13 do not carry. Later releases sign and publish that name again, so these copies can update themselves. The application ID `org.onyxops.palisade` and the `persist:palisade-desktop` browser partition name are unchanged, but the profile now lives in `%APPDATA%\Fireband`. Verify upgrades in Windows testing.
 
 If a release is withdrawn, remove it from the latest-release feed through GitHub release management and publish a fixed version. Follow [UPDATE-SIGNING.md](UPDATE-SIGNING.md) for authenticated future rotation and separately authenticated recovery after key loss or compromise.
 

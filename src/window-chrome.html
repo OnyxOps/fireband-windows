@@ -129,8 +129,8 @@
           </div>
           <h3 class="group-title">Automatic updates</h3>
           <div class="setting"><label for="update-auto-check">Check for updates automatically<small>Checks when Fireband opens and every six hours while running.</small></label><input id="update-auto-check" type="checkbox" role="switch"></div>
-          <div class="setting"><label for="update-auto-download">Download updates in the background<small>Downloads a verified update when one is found. Downloading does not restart Fireband.</small></label><input id="update-auto-download" type="checkbox" role="switch"></div>
-          <div class="setting"><label for="update-install-on-quit">Install a ready update when I quit<small>Installs and reopens Fireband after a safe quit. Postponed while screen sharing is active. Closing to the tray does not install updates.</small></label><input id="update-install-on-quit" type="checkbox" role="switch"></div>
+          <div class="setting"><label for="update-auto-download">Download updates in the background<small>Downloads a verified update when one is found. If it is found when Fireband opens, Fireband restarts to install it, unless you have joined a call or are sharing your screen.</small></label><input id="update-auto-download" type="checkbox" role="switch"></div>
+          <div class="setting"><label for="update-install-on-quit">Install a ready update when I quit<small>Installs and reopens Fireband after a safe quit. Postponed during a call or screen share. Closing to the tray does not install updates.</small></label><input id="update-install-on-quit" type="checkbox" role="switch"></div>
           <details id="update-history"><summary>Installation history</summary><ul id="update-history-list"></ul></details>
           <details class="recovery"><summary>Having trouble updating?</summary><p>Check your connection and try again. If built-in updating is unavailable or keeps failing, Update Manager can repair the installed app. It asks before closing Fireband.</p><button class="action" id="open-updates">Open Update Manager</button></details>
         </section>
@@ -146,7 +146,7 @@
           <h2>About &amp; support</h2><p class="section-intro">Fireband for Windows</p>
           <dl class="build-details"><div><dt>Version</dt><dd id="about-version"></dd></div><div><dt>Build</dt><dd id="build-details">Windows desktop</dd></div><div><dt>Desktop runtime</dt><dd id="runtime-details">Not available</dd></div></dl>
           <div class="setting"><div>Assist<small id="assist-native-status" role="status" aria-live="polite">Assist isn't available in this build.</small></div></div>
-          <p class="hint">Remote control is not enabled in the standard Windows app. This status does not grant anyone access to your PC.</p>
+          <p class="hint">Someone can control this PC only after you allow it here for that person. This status does not grant anyone access.</p>
           <h3 class="group-title">Troubleshooting</h3>
           <div class="setting"><div>Reload Fireband<small>Reconnects the hosted app. Calls and screen sharing may be interrupted.</small></div><button class="action" id="reload-client">Reload Fireband</button></div>
           <div class="setting"><div>Troubleshooting information<small>Copies app/runtime versions, desktop preferences and update status. Excludes accounts, messages, credentials and profile paths.</small></div><button class="action" id="copy-diagnostics" aria-label="Copy troubleshooting information">Copy information</button></div>
