@@ -28,6 +28,7 @@ The first two come before everything else: one blocks remote control, the other 
 | [#9](https://github.com/OnyxOps/fireband-windows/issues/9)   | Camera: allow it in the Windows app, with a clear switch                          | P0                              | Show the desktop's reason when the camera is blocked             |
 | [#16](https://github.com/OnyxOps/fireband-windows/issues/16) | Calls: report an unplugged microphone or headset and never switch silently        | P0, after the others            | Nothing                                                          |
 | [#17](https://github.com/OnyxOps/fireband-windows/issues/17) | Calls: small always-on-top call window                                            | Optional                        | Nothing                                                          |
+| [#21](https://github.com/OnyxOps/fireband-windows/issues/21) | DevSpace: confirm that running a snippet works in the Windows app                 | P3                              | Nothing                                                          |
 
 ## Keeping this current
 
