@@ -29,6 +29,7 @@ The first two come before everything else: one blocks remote control, the other 
 | [#16](https://github.com/OnyxOps/fireband-windows/issues/16) | Calls: report an unplugged microphone or headset and never switch silently        | P0, after the others            | Nothing                                                          |
 | [#17](https://github.com/OnyxOps/fireband-windows/issues/17) | Calls: small always-on-top call window                                            | Optional                        | Nothing                                                          |
 | [#21](https://github.com/OnyxOps/fireband-windows/issues/21) | DevSpace: confirm that running a snippet works in the Windows app                 | P3                              | Nothing                                                          |
+| [#22](https://github.com/OnyxOps/fireband-windows/issues/22) | Drive: confirm uploading, previews and saving files in the Windows app            | P3                              | Nothing                                                          |
 
 ## Keeping this current
 
